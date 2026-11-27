@@ -355,10 +355,14 @@ body.in-patrol .timer{display:none!important}
 .act .mini{width:86px;height:70px;background:#0b0f12;border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .act .mini svg{width:100%;height:100%}
 .act h3{font-size:16px}
-.pmap{height:300px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#0b0f12;margin:10px 0}
-.pmap svg{width:100%;height:100%}
-.pmap .leaflet-tile{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}
-.pmap .leaflet-container{background:#0b0f12}
+.pmap{height:320px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#0b0f12;margin:10px 0}
+.pmap.light{background:#eceae4}
+.mapsw{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 -2px}
+.mapsw button{height:34px;border-radius:10px;background:#151b21;border:1px solid var(--line2);color:var(--mut);font-weight:700;font-size:13px}
+.mapsw button.on{border-color:var(--y);color:var(--y);background:#1d1a0c}
+.pmap > svg{width:100%;height:100%}
+.pmap .leaflet-container{background:#eceae4;font-family:inherit}
+.pmap .leaflet-control-attribution{font-size:9px;background:rgba(255,255,255,.75)}
 .splits{width:100%;border-collapse:collapse;font-size:14px}
 .splits td{padding:6px 4px;border-bottom:1px solid var(--line)}
 .splits td:last-child{text-align:right;font-variant-numeric:tabular-nums}
@@ -443,7 +447,7 @@ body.in-patrol .timer{display:none!important}
    FORÇA 92 — V8
    Compatível com os dados da V5–V7 (mesma chave local e mesma tabela).
    ===================================================================== */
-const APP_VERSION = '8.8';
+const APP_VERSION = '8.8.3';
 const KEY = 'forca92.v5';           // mesma chave das versões anteriores: dados preservados
 const CLOUD_KEY = 'forca92.cloud';
 const PENDING_KEY = 'forca92.photoPending';
@@ -2322,6 +2326,13 @@ function renderPatrol(){
   root.querySelectorAll('[data-act]').forEach(c => c.onclick = () => openActivity(c.dataset.act));
 }
 
+const CARTO = '© OpenStreetMap © CARTO';
+const MAPSTYLES = {
+  claro:{label:'☀ Claro', layers:[['https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {attribution:CARTO}]]},
+  escuro:{label:'☾ Escuro', layers:[['https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {attribution:CARTO}]]},
+  satelite:{label:'🛰 Satélite', layers:[['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {attribution:'Imagens © Esri, Maxar', maxNativeZoom:18}], ['https://{s}.basemaps.cartocdn.com/rastertiles/dark_only_labels/{z}/{x}/{y}{r}.png', {attribution:CARTO}]]}
+};
+const mapStyle = () => MAPSTYLES[state.settings.mapStyle] ? state.settings.mapStyle : 'claro';
 function loadLeaflet(){
   if(window.L) return Promise.resolve(window.L);
   if(loadLeaflet.p) return loadLeaflet.p;
@@ -2335,6 +2346,7 @@ function openActivity(id){
   const a = state.activities.find(x => x.id === id); if(!a) return;
   const maxS = Math.max(...(a.splits||[1]));
   openSheet(`<div class="row"><h3>${a.type==='walk'?'🚶':'🏃'} ${PTYPES[a.type]?.label||'Atividade'} · ${br(a.date)}</h3><small>${new Date(a.startedAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</small></div>
+    ${(a.segs||[]).flat().length > 1 && navigator.onLine ? `<div class="mapsw" id="mapsw">${Object.entries(MAPSTYLES).map(([k,v]) => `<button data-ms="${k}" class="${mapStyle()===k?'on':''}">${v.label}</button>`).join('')}</div>` : ''}
     <div class="pmap" id="pmap">${routeSvg(a.segs||[], 340, 300)}</div>
     <div class="grid2"><div class="stat"><small>Distância</small><b>${fmtKm(a.distM)}<i> km</i></b></div><div class="stat"><small>Tempo em movimento</small><b>${fmtClock(a.movingSec)}</b></div>
     <div class="stat"><small>Ritmo médio</small><b>${fmtPace(a.movingSec, a.distM)}<i> /km</i></b></div><div class="stat"><small>Gasto estimado</small><b>${a.kcal||0}<i> kcal</i></b>${a.gainM?`<em class="muted">↗ ${a.gainM} m de subida</em>`:''}</div></div>
@@ -2345,15 +2357,23 @@ function openActivity(id){
   $('actDel').onclick = () => { if(!confirm('Excluir esta atividade?')) return; state.activities = state.activities.filter(x => x.id !== a.id); state.deleted.activities[a.id] = Date.now(); save(); closeSheet(); renderPatrol(); toast('Atividade excluída.'); };
   const pts = (a.segs||[]).flat(); if(pts.length < 2 || !navigator.onLine) return;
   loadLeaflet().then(L => {
-    const el = $('pmap'); if(!el) return; el.innerHTML = '';
+    const el = $('pmap'); if(!el) return; el.innerHTML = ''; el.classList.add('light');
     try{ pMap?.remove(); }catch(e){}
-    pMap = L.map(el, {zoomControl:false, attributionControl:true});
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap'}).addTo(pMap);
+    pMap = L.map(el, {zoomControl:false, attributionControl:true, zoomSnap:0.25}); pMap.attributionControl.setPrefix('Leaflet');
+    let base = [];
+    const setStyle = k => {
+      base.forEach(l => pMap.removeLayer(l));
+      base = MAPSTYLES[k].layers.map(([url, o]) => L.tileLayer(url, Object.assign({maxZoom:19, subdomains:'abcd'}, o)).addTo(pMap));
+      el.style.background = k === 'claro' ? '#eceae4' : '#111';
+      document.querySelectorAll('#mapsw [data-ms]').forEach(b => b.classList.toggle('on', b.dataset.ms === k));
+    };
+    setStyle(mapStyle());
+    document.querySelectorAll('#mapsw [data-ms]').forEach(b => b.onclick = () => { state.settings.mapStyle = b.dataset.ms; state.settingsAt = Date.now(); persist(); dirty = true; setStyle(b.dataset.ms); });
     const lines = a.segs.filter(s => s.length).map(s => s.map(p => [p[0], p[1]]));
-    lines.forEach((ln, i) => { L.polyline(ln, {color:'#ffc800', weight:4}).addTo(pMap); if(i) L.polyline([lines[i-1][lines[i-1].length-1], ln[0]], {color:'#ffc800', weight:2, dashArray:'4 6', opacity:.6}).addTo(pMap); });
-    L.circleMarker(lines[0][0], {radius:6, color:'#000', weight:2, fillColor:'#7fd67a', fillOpacity:1}).addTo(pMap);
-    const lst = lines[lines.length-1]; L.circleMarker(lst[lst.length-1], {radius:6, color:'#000', weight:2, fillColor:'#ffc800', fillOpacity:1}).addTo(pMap);
-    pMap.fitBounds(L.latLngBounds(lines.flat()), {padding:[20,20]});
+    lines.forEach((ln, i) => { if(i) L.polyline([lines[i-1][lines[i-1].length-1], ln[0]], {color:'#fc4c02', weight:3, dashArray:'5 7', opacity:.8}).addTo(pMap); L.polyline(ln, {color:'#fff', weight:9, opacity:.9, lineJoin:'round'}).addTo(pMap); L.polyline(ln, {color:'#fc4c02', weight:5, lineJoin:'round'}).addTo(pMap); });
+    L.circleMarker(lines[0][0], {radius:7, color:'#fff', weight:3, fillColor:'#2bb24c', fillOpacity:1}).addTo(pMap);
+    const lst = lines[lines.length-1]; L.circleMarker(lst[lst.length-1], {radius:7, color:'#fff', weight:3, fillColor:'#e0281f', fillOpacity:1}).addTo(pMap);
+    const fit = () => { pMap.invalidateSize(); pMap.fitBounds(L.latLngBounds(lines.flat()), {padding:[28,28]}); }; fit(); setTimeout(fit, 350);
   }).catch(() => {});
 }
 // ao voltar para o app: religa a tela acesa e avisa se o GPS ficou parado
