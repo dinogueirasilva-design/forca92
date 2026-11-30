@@ -430,9 +430,9 @@ body.in-patrol .timer{display:none!important}
 /* pelotão: foto larga ocupa a tela toda e desliza da esquerda para a direita */
 .splash.pan{justify-content:flex-end}
 .splash.pan .sp-photo{position:absolute;inset:0;max-width:none;aspect-ratio:auto;width:auto}
-.splash.pan .sp-photo img{height:100%;width:auto;max-width:none;object-fit:initial;animation:pan 3s cubic-bezier(.45,0,.4,1) both}
+.splash.pan .sp-photo img{height:100%;width:auto;max-width:none;object-fit:initial;animation:none}
+.splash.pan{pointer-events:auto}.sp-skip{position:absolute;right:14px;top:calc(12px + env(safe-area-inset-top));z-index:3;font-size:12px;color:#d0d4d8;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:6px 12px}
 .splash.pan .sp-txt{margin:0;padding-bottom:calc(46px + env(safe-area-inset-bottom))}
-@keyframes pan{from{transform:translateX(0)}to{transform:translateX(calc(-100% + 100vw))}}
 @media (min-aspect-ratio:4/3){.splash.pan .sp-photo img{width:100%;height:100%;object-fit:cover;animation:kb 2.6s ease-out both}}
 @media (prefers-reduced-motion:reduce){.splash svg,.sp-rank,.sp-photo img,.sp-txt{animation:none}}
 .p-iv{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#15181c;border:1px solid #36404a;border-radius:14px;padding:10px 14px;margin-bottom:6px;font-variant-numeric:tabular-nums}
@@ -444,15 +444,15 @@ body.in-patrol .timer{display:none!important}
 .pf-pics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .pf-pics img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px;background:#151b21;display:block}
 .pf-pics.many{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}.pf-pics.many::-webkit-scrollbar{display:none}
-.pf-pics.many img{flex:0 0 calc(50% - 4px);scroll-snap-align:start}
+.pf-pics.many img{flex:0 0 auto;height:270px;width:auto;aspect-ratio:auto;object-fit:contain;scroll-snap-align:start}
 .pf-list{margin:10px 0 0;padding-left:18px;font-size:13.5px;line-height:1.5}
 .pf-tr{display:flex;flex-direction:column;gap:6px;margin-top:10px;background:#0f1316;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .pf-tr div{display:grid;grid-template-columns:86px 1fr;gap:8px;font-size:13px}.pf-tr span{color:var(--mut)}
 .pincard{padding:10px}
 .pin-embed{display:flex;flex-direction:column;align-items:center;min-height:60px;overflow:hidden;border-radius:12px}
 .pin-embed > span{max-width:100%!important}
-.pin-embed:has(> span) .pin-fallback{display:none}
-.pin-fallback{display:flex;align-items:center;justify-content:center;width:100%;height:120px;background:#151b21;border:1px dashed var(--line2);border-radius:12px;color:var(--y);font-weight:700;text-decoration:none}
+.pin-embed.ok .pin-fallback{display:none}
+.pin-fallback{display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;width:100%;height:150px;background:#151b21;border:1px dashed var(--line2);border-radius:12px;color:var(--y);font-weight:700;text-decoration:none}
 .pin-bar{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-top:10px;align-items:center}
 .pin-bar select{padding:8px 10px}.pin-bar a{text-decoration:none;display:inline-flex;align-items:center}
 </style>
@@ -535,7 +535,7 @@ body.in-patrol .timer{display:none!important}
    FORÇA 92 — V8
    Compatível com os dados da V5–V7 (mesma chave local e mesma tabela).
    ===================================================================== */
-const APP_VERSION = '9.5';
+const APP_VERSION = '9.5.1';
 const KEY = 'forca92.v5';           // mesma chave das versões anteriores: dados preservados
 const CLOUD_KEY = 'forca92.cloud';
 const PENDING_KEY = 'forca92.photoPending';
@@ -2917,10 +2917,26 @@ function splash(){
   el.innerHTML = `<div class="sp-photo"><img src="splash.jpg" alt=""></div>
     <div class="sp-txt"><div class="sp-title">FORÇA <b>92</b></div><div class="sp-motto">DISCIPLINA · FORÇA · EVOLUÇÃO</div>
     <div class="sp-rank">${rankSvg(r.idx, 30)}<span>${r.rank.toUpperCase()}</span></div><small>DS DESENVOLVIMENTO</small></div>`;
-  el.querySelector('img').onerror = () => { el.classList.remove('photo'); el.innerHTML = brasaoHTML; };
+  const img = el.querySelector('img');
+  img.onerror = () => { el.classList.remove('photo', 'pan'); el.innerHTML = brasaoHTML; };
+  el.insertAdjacentHTML('beforeend', '<span class="sp-skip">toque para pular</span>');
   document.body.appendChild(el);
-  setTimeout(() => el.classList.add('out'), 3700);
-  setTimeout(() => el.remove(), 4300);
+  let done = false;
+  const close = () => { if(done) return; done = true; el.classList.add('out'); setTimeout(() => el.remove(), 600); };
+  el.addEventListener('click', close);
+  const TOTAL = 9000;
+  // para em cada um dos três (pausa) e desliza devagar entre eles
+  const go = () => {
+    const W = img.offsetWidth, sw = innerWidth;
+    if(W > sw + 20 && img.animate){
+      const pos = [1/6, 1/2, 5/6].map(c => Math.min(0, Math.max(sw - W, sw/2 - W*c)));
+      const t = x => ({transform:`translateX(${x}px)`});
+      img.animate([{...t(pos[0]), offset:0}, {...t(pos[0]), offset:.22}, {...t(pos[1]), offset:.42}, {...t(pos[1]), offset:.6}, {...t(pos[2]), offset:.8}, {...t(pos[2]), offset:1}],
+        {duration:TOTAL - 500, easing:'ease-in-out', fill:'forwards'});
+    }
+  };
+  if(img.complete && img.naturalWidth) go(); else img.addEventListener('load', go, {once:true});
+  setTimeout(close, TOTAL);
 }
 
 /* ---------- Perfis (biotipo alvo) ---------- */
@@ -2978,7 +2994,7 @@ function renderNovidadesTab(){
   ${navigator.onLine ? '' : '<div class="note">Sem internet: os pins aparecem quando conectar.</div>'}
   ${list.map(p => `<div class="card pincard">
     <div class="pin-embed">${p.pin ? `<a data-pin-do="embedPin" data-pin-width="large" data-pin-lang="pt" href="https://www.pinterest.com/pin/${p.pin}/"></a>` : ''}
-      <a class="pin-fallback" href="${esc(p.url)}" target="_blank" rel="noopener">📌 Abrir no Pinterest</a></div>
+      <a class="pin-fallback" href="${esc(p.url)}" target="_blank" rel="noopener"><span style="font-size:30px">▶</span><b>Assistir no Pinterest</b><small class="muted">${esc(p.cat)} · este pin não pode ser exibido dentro do app</small></a></div>
     <div class="pin-bar"><select data-pincat="${esc(p.id)}">${PIN_CATS.map(c => `<option ${p.cat===c?'selected':''}>${c}</option>`).join('')}</select>
       <a class="btn-g btn-sm" href="${esc(p.url)}" target="_blank" rel="noopener">Abrir</a>
       <button class="btn-d btn-sm" data-pindel="${esc(p.id)}" aria-label="Remover">✕</button></div>
@@ -2999,6 +3015,9 @@ function wireNovidades(){
   root.querySelectorAll('[data-pincat]').forEach(s => s.onchange = () => { const p = state.pins.find(x => x.id === s.dataset.pincat); if(p){ p.cat = s.value; p.updatedAt = new Date().toISOString(); save(); } });
   root.querySelectorAll('[data-pindel]').forEach(b => b.onclick = () => { if(!confirm('Remover este pin da lista?')) return; const id = b.dataset.pindel; state.pins = state.pins.filter(x => x.id !== id); state.deleted.pins[id] = Date.now(); save(); renderEvo(); });
   if(root.querySelector('[data-pin-do]') && navigator.onLine) loadPinterest();
+  // pin que o Pinterest não deixa incorporar (vídeo, restrito): mostra o card "Assistir no Pinterest"
+  const check = () => root.querySelectorAll('.pin-embed').forEach(el => { const sp = el.querySelector(':scope > span'); const ok = sp && sp.offsetHeight > 80 && sp.querySelector('img'); el.classList.toggle('ok', !!ok); if(sp && !ok) sp.style.display = 'none'; else if(sp) sp.style.display = ''; });
+  setTimeout(check, 2500); setTimeout(check, 6000);
 }
 
 /* ---------- navegação ---------- */
