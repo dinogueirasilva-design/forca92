@@ -465,6 +465,31 @@ body.in-patrol .timer{display:none!important}
 .hero92::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.88))}
 .hero92-txt{position:absolute;left:16px;right:16px;bottom:14px;z-index:1;display:flex;flex-direction:column;gap:2px}
 .hero92-txt small{font-family:var(--head);letter-spacing:2px;color:var(--y);font-size:12px}.hero92-txt b{font-size:22px;color:#fff}.hero92-txt span{font-size:13px;color:#c8ccd0}
+.sc-head{text-align:center;margin:2px 0 12px;padding:14px 10px;border-radius:16px;background:radial-gradient(circle at 50% 0,#3a0d0d,#0b0d0f 70%);border:1px solid #5a1a1a}
+.sc-head b{font-family:'Black Ops One',Impact,sans-serif;font-size:34px;color:#fff;letter-spacing:1px}.sc-head b span{color:#e5322d}
+.sc-head div{font-weight:800;font-style:italic;font-size:15px;margin-top:2px}.sc-head small{display:block;margin-top:4px;color:#c8ccd0;letter-spacing:3px;font-size:10px}
+.card.sc{border-color:#5a1a1a;background:linear-gradient(180deg,#141012,#101316);box-shadow:inset 0 0 0 1px rgba(229,50,45,.12)}
+.card.sc h4{margin:0 0 8px;font-family:var(--head);letter-spacing:1px;font-size:16px;color:#fff}
+.sc-kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #22262b;font-size:14px}.sc-kv span{color:#c8ccd0}.sc-kv b{font-variant-numeric:tabular-nums}
+.sc-kv.sum{border-bottom:0;font-size:16px}.sc-kv small.up{color:#2fbf5b}.sc-kv small.down{color:#f5a524}
+.sc-tag{font-style:normal;background:#ffc800;color:#16180f;font-size:11px;padding:2px 7px;border-radius:6px;margin-left:6px}
+.sc-note{font-size:11.5px;color:#8e969f;margin:8px 0 0;line-height:1.4}
+.sc-src{font-size:11.5px;color:#8e969f;margin-top:8px}.sc-src b{color:#e8eaec}
+.sc-comp{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center}.sc-donut{width:120px;height:120px}
+.sc-leg{display:flex;align-items:center;gap:8px;font-size:13.5px;margin:6px 0}.sc-leg i{width:12px;height:12px;border-radius:3px;flex:0 0 auto}
+.sc-leg small{color:#8e969f;margin-left:auto}.sc-leg span{display:flex;flex-direction:column}.sc-leg span small{margin:0}
+.sc-dist{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center}.sc-dist .bm-leg{display:none}.sc-dist .bodymap{max-width:150px;margin:0}
+.sc-photos{margin:0 0 12px;border-radius:16px;overflow:hidden;border:1px solid #5a1a1a;background:#111}
+.sc-photos img{width:100%;display:block}
+.sc-photos.three{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}.sc-photos.three .ph{position:relative;aspect-ratio:9/16;background:#151b21}
+.sc-photos.three img{height:100%;object-fit:cover}.sc-photos.three small{position:absolute;left:4px;bottom:4px;font-size:10px;background:rgba(0,0,0,.6);padding:2px 6px;border-radius:6px}
+.sc-photos.empty{padding:18px;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;font-size:13px;color:#c8ccd0}
+.sc-t{width:100%;border-collapse:collapse;font-size:13px}.sc-t th{text-align:left;color:#8e969f;font-weight:600;padding:4px 2px;border-bottom:1px solid #2a2e33}
+.sc-t td{padding:7px 2px;border-bottom:1px solid #22262b;font-variant-numeric:tabular-nums}.sc-t td.good{color:#2fbf5b;font-weight:700}.sc-t td.bad{color:#f5a524;font-weight:700}
+.sc-foot{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px;padding:10px;border:1px solid #5a1a1a;border-radius:14px;background:#120d0e;font-size:12px;color:#d0d4d8}
+.sc-fh{margin:14px 0 2px;font-size:14px;color:var(--y)}
+.sheet:has(#scForm){overflow-y:auto;-webkit-overflow-scrolling:touch}
+#scForm{padding-bottom:6px}
 </style>
 </head>
 <body>
@@ -545,7 +570,7 @@ body.in-patrol .timer{display:none!important}
    FORÇA 92 — V8
    Compatível com os dados da V5–V7 (mesma chave local e mesma tabela).
    ===================================================================== */
-const APP_VERSION = '9.6';
+const APP_VERSION = '9.7.2';
 const KEY = 'forca92.v5';           // mesma chave das versões anteriores: dados preservados
 const CLOUD_KEY = 'forca92.cloud';
 const PENDING_KEY = 'forca92.photoPending';
@@ -600,10 +625,11 @@ function normalize(s){
   for(const f of ['sessions','measurements','bodyScans','planHistory','library']) if(!Array.isArray(s[f])) s[f] = [];
   if(!s.drafts || typeof s.drafts !== 'object') s.drafts = {};
   if(!Array.isArray(s.plans) || !s.plans.length) s.plans = clone(PLANS);
-  s.deleted ||= {}; s.deleted.sessions ||= {}; s.deleted.measurements ||= {}; s.deleted.drafts ||= {}; s.deleted.checkins ||= {}; s.deleted.activities ||= {}; s.deleted.pins ||= {};
+  s.deleted ||= {}; s.deleted.sessions ||= {}; s.deleted.measurements ||= {}; s.deleted.drafts ||= {}; s.deleted.checkins ||= {}; s.deleted.activities ||= {}; s.deleted.pins ||= {}; s.deleted.scans ||= {};
   if(!Array.isArray(s.activities)) s.activities = [];
   if(!s.nutri || typeof s.nutri !== 'object') s.nutri = {};
   if(!Array.isArray(s.pins)) s.pins = defaultPins();
+  if(!Array.isArray(s.scans)) s.scans = [];
   if(!Array.isArray(s.checkins)) s.checkins = [];
   s.photos ||= {};
   s.settings ||= {}; s.settings.rest ||= 90;
@@ -631,8 +657,8 @@ function maxMap(a={}, b={}){ const o = {...a}; for(const [k,v] of Object.entries
 function merge(a, b){
   a = normalize(clone(a)); b = normalize(clone(b));
   const out = clone(a);
-  out.deleted = { sessions:maxMap(a.deleted.sessions,b.deleted.sessions), measurements:maxMap(a.deleted.measurements,b.deleted.measurements), drafts:maxMap(a.deleted.drafts,b.deleted.drafts), checkins:maxMap(a.deleted.checkins,b.deleted.checkins), activities:maxMap(a.deleted.activities,b.deleted.activities), pins:maxMap(a.deleted.pins||{},b.deleted.pins||{}) };
-  for(const f of ['sessions','measurements','bodyScans','planHistory','checkins','activities','pins']){
+  out.deleted = { sessions:maxMap(a.deleted.sessions,b.deleted.sessions), measurements:maxMap(a.deleted.measurements,b.deleted.measurements), drafts:maxMap(a.deleted.drafts,b.deleted.drafts), checkins:maxMap(a.deleted.checkins,b.deleted.checkins), activities:maxMap(a.deleted.activities,b.deleted.activities), pins:maxMap(a.deleted.pins||{},b.deleted.pins||{}), scans:maxMap(a.deleted.scans||{},b.deleted.scans||{}) };
+  for(const f of ['sessions','measurements','bodyScans','planHistory','checkins','activities','pins','scans']){
     const m = new Map();
     for(const it of [...b[f], ...a[f]]){ const k = keyOf(it), prev = m.get(k); m.set(k, !prev ? it : (itemStamp(it) >= itemStamp(prev) ? it : prev)); }
     let arr = [...m.values()];
@@ -797,11 +823,17 @@ function bestKg(name){
 
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
+// foto do topo de cada dia (D2–D5: duas fotos lado a lado)
+function heroFor(d){
+  const pools = [['home-pelotao.jpg'], ['home-d2.jpg'], ['home-d3.jpg'], ['home-d4.jpg'], ['home-d5.jpg']];
+  const pool = pools[d % pools.length], wk = Math.floor(Date.parse(mondayOf(today())+'T12:00:00')/604800000);
+  return pool[wk % pool.length];
+}
 function renderTrain(){
   const plan = state.plans[day], d = getDraft(day), saved = !!state.drafts[draftKey(day)];
   const all = d.ex.flatMap(e => e.sets), done = all.filter(s => s.done).length;
   const stale = saved && hasData(d) && d.date && d.date < today();
-  let h = `<div class="hero92"><img src="home-pelotao.jpg" alt=""><div class="hero92-txt"><small>MISSÃO DE HOJE · D${day+1}</small><b>${esc(plan.name)}</b><span>${plan.ex.length} exercícios · ${d.startedAt ? 'em andamento' : '~60 min'}</span></div></div>
+  let h = `<div class="hero92"><img src="${heroFor(day)}" alt=""><div class="hero92-txt"><small>MISSÃO DE HOJE · D${day+1}</small><b>${esc(plan.name)}</b><span>${plan.ex.length} exercícios · ${d.startedAt ? 'em andamento' : '~60 min'}</span></div></div>
   <div class="pagehead"><div><small>DISCIPLINA · FOCO · EVOLUÇÃO</small><h2>Seu treino</h2></div><span class="badge">D${day+1} / D${state.plans.length}</span></div>
   <div class="days" style="grid-template-columns:repeat(${state.plans.length},minmax(0,1fr))">${state.plans.map((p,i) => `<button class="day ${i===day?'sel':''} ${i===state.nextDay?'next':''}" data-day="${i}"><b>D${i+1}</b><span>${esc(p.short||DAY_SHORT[i]||p.name)}</span></button>`).join('')}</div>`;
   if(state.activeBlock){
@@ -1605,7 +1637,7 @@ function renderEvo(){
   const d28 = new Date(now - 28*864e5).toISOString().slice(0,10);
   const last28 = state.sessions.filter(s => s.date >= d28).length, tgt28 = 4*Math.min(5, state.plans.length), freq = Math.min(100, Math.round(last28/tgt28*100));
   let h = `<div class="pagehead"><div><small>DISCIPLINA GERA RESULTADO</small><h2>Evolução</h2></div><span class="badge">META 92 KG</span></div>
-    <div class="segx" id="segx">${[['resumo','Resumo'],['novidades','Novidades'],['perfis','Perfis'],['semana','Semana'],['dieta','Dieta'],['medalhas','Patente'],['checkin','Check-in'],['analise','Análise'],['medidas','Medidas'],['cargas','Cargas']].map(([k,v]) => `<button data-evo="${k}" class="${evoTab===k?'on':''}">${v}</button>`).join('')}</div>`;
+    <div class="segx" id="segx">${[['resumo','Resumo'],['scan','BodyScan'],['novidades','Novidades'],['perfis','Perfis'],['semana','Semana'],['dieta','Dieta'],['medalhas','Patente'],['checkin','Check-in'],['analise','Análise'],['medidas','Medidas'],['cargas','Cargas']].map(([k,v]) => `<button data-evo="${k}" class="${evoTab===k?'on':''}">${v}</button>`).join('')}</div>`;
   if(evoTab === 'resumo'){
     const delta = cur && prev ? num(cur.weight) - num(prev.weight) : null;
     const pct = cur ? Math.max(0, Math.min(100, (num(cur.weight)/92)*100)) : 0;
@@ -1621,6 +1653,7 @@ function renderEvo(){
       ${lineChart(weights.slice(-16).map(m => ({label:brShort(m.date), y:num(m.weight)})), {unit:' kg', goal:92})}</div>
       <div class="card"><h3>Últimos treinos</h3>${sortedSessions().slice(0,5).map(s => `<div class="row" style="padding:7px 0;border-bottom:1px solid var(--line)"><span>${br(s.date)} · ${esc(s.planName)}</span><small>${Math.round(volume(s)).toLocaleString('pt-BR')} kg</small></div>`).join('') || '<p class="muted">Nenhum ainda.</p>'}</div>`;
   }
+  if(evoTab === 'scan') h += renderScanTab();
   if(evoTab === 'novidades') h += renderNovidadesTab();
   if(evoTab === 'perfis') h += renderPerfisTab();
   if(evoTab === 'semana') h += renderSemanaTab();
@@ -1648,7 +1681,7 @@ function renderEvo(){
     h += `</div>`;
   }
   $('evo').innerHTML = h;
-  wireEvoV9(); if(evoTab === 'novidades') wireNovidades(); const on = $('segx')?.querySelector('.on'); if(on) $('segx').scrollLeft = on.offsetLeft - 16;
+  wireEvoV9(); if(evoTab === 'novidades') wireNovidades(); if(evoTab === 'scan') wireScan(); const on = $('segx')?.querySelector('.on'); if(on) $('segx').scrollLeft = on.offsetLeft - 16;
   wireEvoExtra();
   $('evo').querySelectorAll('[data-evo]').forEach(b => b.onclick = () => { evoTab = b.dataset.evo; renderEvo(); });
   if($('evoex')) $('evoex').onchange = e => { state.settings.evoEx = e.target.value; persist(); renderEvo(); };
@@ -2785,8 +2818,8 @@ function bodyColor(m, n){
   const small = SMALL_MUSCLES.includes(m), lo = small ? 4 : 10, hi = small ? 12 : 20;
   if(!n) return '#2a3138'; if(n < lo) return '#7a6514'; if(n <= hi) return '#ffc800'; return '#ff8a3d';
 }
-function bodyMap(sets){
-  const c = m => bodyColor(m, sets[m]||0);
+function bodyMap(sets, colorFn, noLegend){
+  const c = colorFn || (m => bodyColor(m, sets[m]||0));
   const E = (m, x, y, rx, ry, rot=0) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" ${rot?`transform="rotate(${rot} ${x} ${y})"`:''} fill="${c(m)}"><title>${m}: ${sets[m]||0} séries</title></ellipse>`;
   const Pth = (m, d) => `<path d="${d}" fill="${c(m)}"><title>${m}: ${sets[m]||0} séries</title></path>`;
   const head = `<circle cx="55" cy="16" r="11" fill="#1d232a"/><rect x="49" y="26" width="12" height="8" rx="3" fill="#1d232a"/>`;
@@ -3039,6 +3072,185 @@ function wireNovidades(){
   root.querySelectorAll('[data-pindel]').forEach(b => b.onclick = () => { if(!confirm('Remover este pin da lista?')) return; const id = b.dataset.pindel; state.pins = state.pins.filter(x => x.id !== id); state.deleted.pins[id] = Date.now(); save(); renderEvo(); });
   if(root.querySelector('[data-pin-do]') && navigator.onLine) loadPinterest();
   root.querySelectorAll('[data-view]').forEach(b => b.onclick = () => viewImg(b.dataset.view));
+}
+
+/* ======================================================================
+   BodyScan — análise corporal amarrada: fotos (check-in) + fita + balança + dobras
+   Cada número diz de onde veio: balança, dobras (Jackson-Pollock 7), fita (Marinha EUA) ou exemplo.
+   ====================================================================== */
+const SC_CIRC = [['neck','Pescoço'],['shoulder','Ombro'],['chest','Peito / busto'],['waist','Cintura'],['hip','Quadril'],['thighR','Coxa (dir.)'],['thighL','Coxa (esq.)'],['calf','Panturrilha'],['armR','Braço (dir.)'],['armL','Braço (esq.)']];
+const SC_FOLD = [['chest','Peitoral'],['axilla','Axilar média'],['triceps','Tríceps'],['subscap','Subescapular'],['abdominal','Abdominal'],['suprailiac','Supra-ilíaca'],['thigh','Coxa']];
+const SC_SCALE = [['bf','% gordura','%'],['muscle','Massa muscular','kg'],['water','Água','%'],['visceral','Gordura visceral','nível'],['bone','Massa óssea','kg'],['bmr','Metabolismo basal','kcal']];
+const SC_EXAMPLES = {
+  f:{id:'ex-f', example:true, sex:'F', date:'2026-11-29', height:180, weight:87, age:32, photo:'scan-ex-f.jpg',
+     circ:{neck:34,shoulder:112,chest:98,waist:72,hip:112,thighR:66,thighL:65.5,calf:40,armR:33,armL:32.5},
+     folds:{triceps:16,subscap:17,suprailiac:20,abdominal:24,thigh:22}, scale:{bf:22.4,bone:2.4}},
+  m:{id:'ex-m', example:true, sex:'M', date:'2026-11-29', height:180, weight:92, age:34, photo:'scan-ex-m.jpg',
+     circ:{neck:41,shoulder:125,chest:112,waist:86,hip:100,thighR:62,thighL:61.5,calf:40.5,armR:39,armL:38.5},
+     folds:{triceps:12,chest:14,abdominal:20,suprailiac:18,thigh:16}, scale:{bf:15.6,bone:2.3}}
+};
+let scanView = 'me', scanSel = null;
+const scansSorted = () => [...state.scans].sort((a,b) => String(a.date).localeCompare(String(b.date)));
+const r1 = v => Math.round(v*10)/10;
+const f1 = v => v == null || isNaN(v) ? '—' : r1(v).toLocaleString('pt-BR', {minimumFractionDigits:1, maximumFractionDigits:1});
+function scanAge(s){ if(s.age) return s.age; const by = state.settings.birthYear; return by ? (+String(s.date).slice(0,4)) - by : null; }
+// % gordura por fonte (nunca inventa: só calcula com o que foi medido)
+function bfSources(s){
+  const out = [], c = s.circ||{}, H = s.height, sex = s.sex || state.settings.sex || 'M';
+  if(num(s.scale?.bf) > 0) out.push({k:'balanca', label:'Balança', v:num(s.scale.bf)});
+  const f = s.folds||{}, all7 = SC_FOLD.every(([k]) => num(f[k]) > 0), age = scanAge(s);
+  if(all7 && age){
+    const S = SC_FOLD.reduce((t,[k]) => t + num(f[k]), 0);
+    const bd = sex === 'F' ? 1.097 - 0.00046971*S + 0.00000056*S*S - 0.00012828*age : 1.112 - 0.00043499*S + 0.00000055*S*S - 0.00028826*age;
+    out.push({k:'dobras', label:'Dobras (JP7)', v:495/bd - 450});
+  }
+  if(H && num(c.neck) && num(c.waist) && (sex !== 'F' || num(c.hip))){
+    const L = Math.log10, v = sex === 'F' ? 495/(1.29579 - 0.35004*L(num(c.waist)+num(c.hip)-num(c.neck)) + 0.22100*L(H)) - 450
+                                         : 495/(1.0324 - 0.19077*L(num(c.waist)-num(c.neck)) + 0.15456*L(H)) - 450;
+    if(v > 2 && v < 60) out.push({k:'fita', label:'Fita (Marinha EUA)', v});
+  }
+  return out;
+}
+function scanCalc(s){
+  const W = num(s.weight), H = num(s.height), imc = W && H ? W/((H/100)**2) : null;
+  const src = bfSources(s), bf = src[0] || null;
+  const fatKg = bf && W ? W*bf.v/100 : null, boneKg = num(s.scale?.bone) || null;
+  const leanPct = bf ? 100 - bf.v - (boneKg && W ? boneKg/W*100 : 0) : null;
+  const c = s.circ||{}, arm = (num(c.armR)||0) && (num(c.armL)||0) ? (num(c.armR)+num(c.armL))/2 : num(c.armR)||num(c.armL)||null;
+  const thigh = (num(c.thighR)||0) && (num(c.thighL)||0) ? (num(c.thighR)+num(c.thighL))/2 : num(c.thighR)||num(c.thighL)||null;
+  return {W, H, imc, src, bf, fatKg, leanKg: fatKg != null ? W - fatKg : null, leanPct, bonePct: boneKg && W ? boneKg/W*100 : null, arm, thigh};
+}
+const imcClass = v => v == null ? '' : v < 18.5 ? 'Abaixo' : v < 25 ? 'Normal' : v < 30 ? 'Sobrepeso*' : 'Obesidade*';
+// distribuição: pelas dobras (quando houver) ou pela relação cintura/altura
+function fatRegions(s){
+  const f = s.folds||{}, c = s.circ||{}, H = num(s.height);
+  const R = [['Abdômen', num(f.abdominal)], ['Flancos / lombar', num(f.suprailiac)], ['Braços', num(f.triceps)], ['Costas', num(f.subscap)], ['Coxas', num(f.thigh)], ['Peitoral', num(f.chest)], ['Lateral do tronco', num(f.axilla)]].filter(x => x[1] > 0).sort((a,b) => b[1]-a[1]);
+  if(R.length >= 3){
+    const n = R.length, hi = R.slice(0, Math.max(1, Math.round(n/3))), lo = R.slice(n - Math.max(1, Math.round(n/3))), mid = R.filter(x => !hi.includes(x) && !lo.includes(x));
+    return {from:'dobras cutâneas', hi:hi.map(x=>x[0]), mid:mid.map(x=>x[0]), lo:lo.map(x=>x[0])};
+  }
+  if(H && num(c.waist)){
+    const r = num(c.waist)/H;
+    return r >= .5 ? {from:`cintura/altura ${f1(r).replace(',00','')}`, hi:['Abdômen'], mid:['Flancos / lombar'], lo:['Braços','Pernas']}
+         : r >= .45 ? {from:`cintura/altura ${String(r1(r*100)/100).replace('.', ',')}`, hi:[], mid:['Abdômen','Flancos / lombar'], lo:['Braços','Pernas','Peitoral']}
+         : {from:`cintura/altura ${String(r1(r*100)/100).replace('.', ',')}`, hi:[], mid:['Abdômen'], lo:['Braços','Pernas','Peitoral','Costas']};
+  }
+  return null;
+}
+function fatMap(reg){
+  const has = (lst, n) => lst.includes(n) || (n === 'Coxas' && lst.includes('Pernas'));
+  const lvl = n => has(reg.hi, n) ? '#e5322d' : has(reg.mid, n) ? '#ffc800' : '#2fbf5b';
+  const map = {'Abdômen':'Abdômen','Lombar':'Flancos / lombar','Bíceps':'Braços','Tríceps':'Braços','Antebraço':'Braços','Costas':'Costas','Trapézio':'Costas','Quadríceps':'Coxas','Posteriores':'Coxas','Adutores':'Coxas','Glúteos':'Coxas','Panturrilha':'Pernas','Peito':'Peitoral','Ombros':'Peitoral'};
+  return bodyMap({}, m => map[m] ? lvl(map[m]) : '#2fbf5b', true);
+}
+function donut(bf, lean, bone){
+  const C = 2*Math.PI*42, a = bf/100*C, b = (bone||0)/100*C;
+  return `<svg viewBox="0 0 110 110" class="sc-donut"><circle cx="55" cy="55" r="42" fill="none" stroke="#2fbf5b" stroke-width="12"/>
+    <circle cx="55" cy="55" r="42" fill="none" stroke="#f5a524" stroke-width="12" stroke-dasharray="${a} ${C}" transform="rotate(-90 55 55)"/>
+    ${b ? `<circle cx="55" cy="55" r="42" fill="none" stroke="#3aa0e8" stroke-width="12" stroke-dasharray="${b} ${C}" transform="rotate(${-90 + bf*3.6} 55 55)"/>` : ''}
+    <text x="55" y="54" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">${f1(bf)}%</text><text x="55" y="68" text-anchor="middle" font-size="8.5" fill="#c8ccd0">gordura corporal</text></svg>`;
+}
+// metas de 3 meses conforme o perfil alvo (natural, conservador)
+function scanGoals(s, k){
+  const prof = state.settings.profile || 'extremo', bulk = ['extremo','especiais','resistencia'].includes(prof);
+  const G = [], c = s.circ||{};
+  if(k.W) G.push(['Peso', k.W, bulk ? (k.W < 92 ? Math.min(92, k.W + 3) : k.W) : k.W, 'kg']);
+  if(k.bf) G.push(['% Gordura', k.bf.v, bulk ? k.bf.v : Math.max(8, k.bf.v - 3), '%', true]);
+  if(k.leanKg) G.push(['Massa magra', k.leanKg, k.leanKg + (bulk ? 1.5 : 0.5), 'kg']);
+  if(num(c.waist)) G.push(['Cintura', num(c.waist), num(c.waist) + (bulk ? 0 : -3), 'cm', true]);
+  if(num(c.chest)) G.push(['Peito', num(c.chest), num(c.chest) + (bulk ? 2 : 1), 'cm']);
+  if(k.arm) G.push(['Braço (média)', k.arm, k.arm + (bulk ? 1.2 : 0.5), 'cm']);
+  return G.map(([n, a, m, u, lowerBetter]) => ({n, a, m:r1(m), u, d:r1(m - a), lowerBetter}));
+}
+function scanPhotosHtml(s){
+  if(s.example) return `<div class="sc-photos"><img src="${s.photo}" alt="Fotos de exemplo"></div>`;
+  const cks = ckSorted().filter(c => c.date <= s.date && daysBetween(c.date, s.date) <= 14), ck = cks.at(-1);
+  if(!ck) return `<div class="sc-photos empty"><span>📸 Sem check-in de fotos até 14 dias antes desta avaliação.</span><button class="btn-y btn-sm" data-evo="checkin">Fazer check-in</button></div>`;
+  const side = ck.photos?.right ? 'right' : 'left';
+  return `<div class="sc-photos three">${['front', side, 'back'].map(p => `<div class="ph"><img data-ck="${ck.id}" data-pose="${p}" alt="${POSE_NAME[p]}"><small>${POSE_NAME[p]}</small></div>`).join('')}</div><p class="muted" style="font-size:11px;margin:4px 0 0">Fotos do check-in de ${br(ck.date)}.</p>`;
+}
+function renderScanTab(){
+  const mine = scansSorted(), real = scanView === 'me';
+  const s = real ? (mine.find(x => x.id === scanSel) || mine.at(-1)) : SC_EXAMPLES[scanView];
+  let h = `<div class="sc-head"><b>FORÇA<span>92</span></b><div>BodyScan IA · Análise Corporal Militar</div><small>EVOLUÇÃO • FORÇA • DISCIPLINA</small></div>
+    <div class="segx">${[['me','Meu scan'],['m','Exemplo ♂'],['f','Exemplo ♀']].map(([k,v]) => `<button data-scv="${k}" class="${scanView===k?'on':''}">${v}</button>`).join('')}</div>`;
+  if(real && !s) return h + `<div class="card sc"><h3>Sua primeira avaliação</h3><p class="muted" style="font-size:13.5px;line-height:1.5">Junte numa tela só as <b>fotos do check-in</b>, as <b>medidas de fita</b>, a <b>balança</b> e, se tiver adipômetro, as <b>dobras</b>. O app calcula IMC, % de gordura e metas, sempre mostrando de onde veio cada número.</p>
+      <button class="btn-y w100" id="scNew">＋ Nova avaliação</button></div>`;
+  const k = scanCalc(s), c = s.circ||{}, f = s.folds||{}, reg = fatRegions(s), G = scanGoals(s, k), prev = real ? mine[mine.indexOf(s)-1] : null;
+  const foldsN = SC_FOLD.filter(([x]) => num(f[x]) > 0), foldSum = foldsN.reduce((t,[x]) => t + num(f[x]), 0);
+  if(real && mine.length > 1) h += `<select id="scPick" style="margin-bottom:10px">${[...mine].reverse().map(x => `<option value="${x.id}" ${x.id===s.id?'selected':''}>Avaliação de ${br(x.date)}</option>`).join('')}</select>`;
+  h += `<div class="card sc"><h4>⌖ DADOS DA AVALIAÇÃO</h4>
+      <div class="sc-kv"><span>📅 Data</span><b>${br(s.date)}</b></div><div class="sc-kv"><span>⚖ Peso</span><b>${f1(k.W)} kg</b></div>
+      <div class="sc-kv"><span>↕ Altura</span><b>${k.H ? (k.H/100).toFixed(2).replace('.', ',') + ' m' : '—'}</b></div>
+      <div class="sc-kv"><span>◎ IMC</span><b>${f1(k.imc)} ${k.imc ? `<i class="sc-tag">${imcClass(k.imc)}</i>` : ''}</b></div>
+      <p class="sc-note">*IMC não separa músculo de gordura: em quem treina, superestima.</p></div>
+    ${scanPhotosHtml(s)}
+    <div class="card sc"><h4>⌖ COMPOSIÇÃO CORPORAL</h4>${k.bf ? `<div class="sc-comp">${donut(k.bf.v, k.leanPct, k.bonePct)}<div>
+        <div class="sc-leg"><i style="background:#f5a524"></i>Gordura <b>${f1(k.bf.v)}%</b> <small>${f1(k.fatKg)} kg</small></div>
+        <div class="sc-leg"><i style="background:#2fbf5b"></i>Massa magra <b>${f1(k.leanPct)}%</b> <small>${f1(k.leanKg)} kg</small></div>
+        ${k.bonePct ? `<div class="sc-leg"><i style="background:#3aa0e8"></i>Massa óssea <b>${f1(k.bonePct)}%</b></div>` : ''}</div></div>
+        <div class="sc-src">Fonte: <b>${s.example ? 'exemplo' : k.bf.label}</b>${k.src.length > 1 ? ' · comparação: ' + k.src.slice(1).map(x => `${x.label} ${f1(x.v)}%`).join(' · ') : ''}</div>`
+      : `<p class="muted" style="font-size:13px">Para calcular a % de gordura informe a <b>% da balança</b>, ou <b>pescoço + cintura${(s.sex||state.settings.sex)==='F'?' + quadril':''}</b> (fita), ou as <b>7 dobras</b> + idade.</p>`}</div>
+    ${reg ? `<div class="card sc"><h4>⌖ DISTRIBUIÇÃO DA GORDURA</h4><div class="sc-dist">${fatMap(reg)}<div>
+        ${reg.hi.length ? `<div class="sc-leg"><i style="background:#e5322d"></i><span><b>Maior concentração</b><small>${reg.hi.join(', ')}</small></span></div>` : ''}
+        ${reg.mid.length ? `<div class="sc-leg"><i style="background:#ffc800"></i><span><b>Moderada</b><small>${reg.mid.join(', ')}</small></span></div>` : ''}
+        ${reg.lo.length ? `<div class="sc-leg"><i style="background:#2fbf5b"></i><span><b>Menor</b><small>${reg.lo.join(', ')}</small></span></div>` : ''}</div></div>
+        <div class="sc-src">Estimado por ${s.example ? 'exemplo' : reg.from}.</div></div>` : ''}
+    <div class="card sc"><h4>⌖ CIRCUNFERÊNCIAS</h4>${SC_CIRC.filter(([x]) => num(c[x]) > 0).map(([x, l]) => { const p = prev?.circ?.[x]; const d = p ? num(c[x]) - num(p) : null;
+        return `<div class="sc-kv"><span>${l}</span><b>${f1(num(c[x]))} cm${d ? ` <small class="${d>0?'up':'down'}">${d>0?'+':''}${f1(d)}</small>` : ''}</b></div>`; }).join('') || '<p class="muted" style="font-size:13px">Nenhuma medida de fita.</p>'}</div>
+    ${foldsN.length ? `<div class="card sc"><h4>⌖ DOBRAS CUTÂNEAS (mm)</h4>${foldsN.map(([x,l]) => `<div class="sc-kv"><span>${l}</span><b>${f1(num(f[x]))}</b></div>`).join('')}
+        <div class="sc-kv sum"><span>Σ (${foldsN.length} dobra${foldsN.length>1?'s':''})</span><b>${f1(foldSum)}</b></div>${foldsN.length < 7 ? '<p class="sc-note">Com as 7 dobras + idade o app calcula a % de gordura (Jackson-Pollock).</p>' : ''}</div>` : ''}
+    ${!s.example && s.scale && Object.keys(s.scale).some(x => x !== 'bf' && num(s.scale[x])) ? `<div class="card sc"><h4>⌖ BALANÇA</h4>${SC_SCALE.filter(([x]) => x !== 'bf' && num(s.scale[x])).map(([x,l,u]) => `<div class="sc-kv"><span>${l}</span><b>${f1(num(s.scale[x]))} ${u}</b></div>`).join('')}</div>` : ''}
+    ${G.length ? `<div class="card sc"><h4>⌖ EVOLUÇÃO · META 3 MESES</h4><table class="sc-t"><tr><th>Indicador</th><th>Atual</th><th>Meta</th><th>Δ</th></tr>
+        ${G.map(g => `<tr><td>${g.n}</td><td>${f1(g.a)} ${g.u}</td><td>${f1(g.m)} ${g.u}</td><td class="${g.d === 0 ? '' : ((g.d < 0) === !!g.lowerBetter ? 'good' : 'bad')}">${g.d === 0 ? 'manter' : (g.d > 0 ? '+' : '') + f1(g.d) + (g.u === '%' ? ' p.p.' : ' ' + g.u)}</td></tr>`).join('')}</table>
+        <p class="sc-note">Metas para o perfil <b>${(PROFILES.find(p => p.k === (state.settings.profile||'extremo'))||PROFILES[0]).n}</b>, ritmo natural (≈0,5 kg de músculo por mês).</p></div>` : ''}
+    ${real ? `<div class="grid2"><button class="btn-g" id="scEdit">Editar</button><button class="btn-y" id="scNew">＋ Nova avaliação</button></div>
+      <button class="btn-d btn-sm" id="scDel" style="width:100%;margin-top:8px">Excluir esta avaliação</button>` : `<p class="sc-note" style="text-align:center">Exemplo com as fotos e números do modelo. Toque em <b>Meu scan</b> para os seus dados.</p>`}
+    <div class="sc-foot"><span>⌖ Composição corporal</span><span>▣ Evolução por fotos</span><span>◍ Gordura por região</span><span>↗ Metas e projeções</span></div>`;
+  scanSel = s.id;
+  return h;
+}
+function scanForm(s){
+  const last = scansSorted().at(-1), base = s || {date:today(), height:last?.height || '', weight:bodyWeight() ? r1(bodyWeight()) : '', circ:{}, folds:{}, scale:{}};
+  const inp = (n, v, ph='') => `<input inputmode="decimal" name="${n}" value="${v ?? ''}" placeholder="${ph}">`;
+  openSheet(`<h3>${s ? 'Editar avaliação' : 'Nova avaliação'}</h3>
+    <form id="scForm">
+    <div class="grid2"><div><label>Data</label><input type="date" name="date" value="${base.date}" required></div>
+      <div><label>Sexo</label><select name="sex"><option value="M" ${(state.settings.sex||'M')==='M'?'selected':''}>Masculino</option><option value="F" ${state.settings.sex==='F'?'selected':''}>Feminino</option></select></div>
+      <div><label>Altura (cm)</label>${inp('height', base.height, 'ex.: 180')}</div><div><label>Peso (kg)</label>${inp('weight', base.weight)}</div>
+      <div><label>Ano de nascimento</label>${inp('birthYear', state.settings.birthYear || '', 'p/ dobras')}</div></div>
+    <h4 class="sc-fh">⚖ Balança (bioimpedância) · opcional</h4><div class="grid2">${SC_SCALE.map(([k,l,u]) => `<div><label>${l} (${u})</label>${inp('scale.'+k, base.scale?.[k])}</div>`).join('')}</div>
+    <h4 class="sc-fh">📏 Fita métrica (cm)</h4><div class="grid2">${SC_CIRC.map(([k,l]) => `<div><label>${l}</label>${inp('circ.'+k, base.circ?.[k], last?.circ?.[k] ? fmtKg(last.circ[k]) : '')}</div>`).join('')}</div>
+    <h4 class="sc-fh">✋ Dobras cutâneas (mm) · adipômetro, opcional</h4><div class="grid2">${SC_FOLD.map(([k,l]) => `<div><label>${l}</label>${inp('folds.'+k, base.folds?.[k])}</div>`).join('')}</div>
+    <p class="muted" style="font-size:12px;margin:8px 0 0">Meça de manhã, em jejum, sempre do mesmo jeito. As fotos vêm do check-in mais próximo (até 14 dias antes).</p>
+    <button class="btn-y w100" style="margin-top:12px">Salvar avaliação</button></form>`);
+  $('scForm').onsubmit = e => {
+    e.preventDefault(); const F = new FormData(e.target), n = x => { const v = String(F.get(x)||'').replace(',', '.'); return filled(v) && num(v) > 0 ? num(v) : null; };
+    const rec = {id: s?.id || uuid(), date:F.get('date'), sex:F.get('sex'), height:n('height'), weight:n('weight'), circ:{}, folds:{}, scale:{}, updatedAt:new Date().toISOString()};
+    SC_CIRC.forEach(([k]) => { const v = n('circ.'+k); if(v) rec.circ[k] = v; });
+    SC_FOLD.forEach(([k]) => { const v = n('folds.'+k); if(v) rec.folds[k] = v; });
+    SC_SCALE.forEach(([k]) => { const v = n('scale.'+k); if(v) rec.scale[k] = v; });
+    if(!rec.weight) return toast('Informe o peso.');
+    state.settings.sex = rec.sex; const by = n('birthYear'); if(by && by > 1930 && by < 2015) state.settings.birthYear = by; state.settingsAt = Date.now();
+    // amarra com Medidas: peso, cintura, peito, braço, coxa e panturrilha alimentam gráficos, dieta e análise
+    const c = rec.circ, avg = (a,b) => a && b ? r1((a+b)/2) : (a||b||null);
+    let m = state.measurements.find(x => x.scanId === rec.id);
+    if(!m){ m = {id:uuid(), scanId:rec.id}; state.measurements.push(m); }
+    Object.assign(m, {date:rec.date, weight:rec.weight, waist:c.waist||null, chest:c.chest||null, arm:avg(c.armR,c.armL), thigh:avg(c.thighR,c.thighL), calf:c.calf||null, updatedAt:rec.updatedAt});
+    if(s) state.scans = state.scans.map(x => x.id === s.id ? rec : x); else state.scans.push(rec);
+    save(); closeSheet(); scanView = 'me'; scanSel = rec.id; renderEvo(); window.scrollTo({top:0}); toast('Avaliação salva.');
+  };
+}
+function wireScan(){
+  const root = $('evo');
+  root.querySelectorAll('[data-scv]').forEach(b => b.onclick = () => { scanView = b.dataset.scv; renderEvo(); });
+  if($('scPick')) $('scPick').onchange = e => { scanSel = e.target.value; renderEvo(); };
+  if($('scNew')) $('scNew').onclick = () => scanForm(null);
+  if($('scEdit')) $('scEdit').onclick = () => scanForm(state.scans.find(x => x.id === scanSel));
+  if($('scDel')) $('scDel').onclick = () => { if(!confirm('Excluir esta avaliação?')) return; const id = scanSel; state.scans = state.scans.filter(x => x.id !== id); state.deleted.scans[id] = Date.now();
+    const m = state.measurements.find(x => x.scanId === id); if(m){ state.measurements = state.measurements.filter(x => x !== m); state.deleted.measurements[m.id] = Date.now(); } scanSel = null; save(); renderEvo(); };
+  root.querySelectorAll('.sc-photos img').forEach(i => i.onclick = () => i.src && viewImg(i.src));
+  fillCkPhotos(root);
 }
 
 /* ---------- navegação ---------- */
