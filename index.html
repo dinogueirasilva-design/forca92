@@ -261,6 +261,10 @@ table.t th{color:var(--mut);font-weight:600;font-size:11px}
 .anim{position:relative;overflow:hidden;background:#1d242b;border-radius:10px}
 .anim img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .anim img.b{animation:gif 2s infinite}
+.anim.demo{background:#15191d}.anim.demo img.bg{object-fit:cover;filter:blur(14px) brightness(.55);transform:scale(1.15)}.anim.demo img.fg{object-fit:contain}
+.demo-head{display:flex;justify-content:space-between;align-items:center;margin:8px 0 6px}.demo-head .eyebrow{color:var(--y);letter-spacing:2px;font-size:11px}
+.demo-sex{display:flex;gap:4px}.demo-sex button{padding:5px 10px;font-size:12px;border-radius:8px;background:#232b33;border:1px solid var(--line2)}.demo-sex button.on{background:var(--y);color:#111;border-color:var(--y)}
+.demo-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.demo-cell .anim{aspect-ratio:1;border:1px solid var(--line2)}.demo-cell.dim{opacity:.45}
 @keyframes gif{0%,42%{opacity:0}50%,92%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.anim img.b{animation:none;opacity:0}}
 .ex-thumb.anim{width:92px;height:70px;flex:0 0 auto;border:1px solid var(--line2);cursor:pointer}
@@ -570,7 +574,7 @@ body.in-patrol .timer{display:none!important}
    FORÇA 92 — V8
    Compatível com os dados da V5–V7 (mesma chave local e mesma tabela).
    ===================================================================== */
-const APP_VERSION = '9.7.2';
+const APP_VERSION = '9.8';
 const KEY = 'forca92.v5';           // mesma chave das versões anteriores: dados preservados
 const CLOUD_KEY = 'forca92.cloud';
 const PENDING_KEY = 'forca92.photoPending';
@@ -1092,7 +1096,20 @@ function warmupFor(e, i, d, kg){
 }
 
 /* ---------- MODO MISSÃO: um exercício por tela ---------- */
-const anim = (name, cls='') => { const a = exImg(name,0), b = exImg(name,1);
+// V9.8: demonstrações animadas próprias (masculino/feminino) para alguns exercícios
+const DEMOS = {
+  'Levantamento terra romeno': [{src:'demo-rdl-f1.webp', sex:'F'}, {src:'demo-rdl-f2.webp', sex:'F'}],
+  'Elevação lateral com halteres': [{src:'demo-elev-m1.webp', sex:'M'}, {src:'demo-elev-m2.webp', sex:'M'}, {src:'demo-elev-f1.webp', sex:'F'}, {src:'demo-elev-f2.webp', sex:'F'}],
+  'Agachamento livre sem peso': [{src:'demo-agacho-f.webp', sex:'F'}]
+};
+function demoFor(name){
+  const l = DEMOS[name]; if(!l) return null;
+  const sx = state.settings.demoSex || 'M';
+  return l.find(d => d.sex === sx) || l[0];
+}
+const demoBox = (src, cls='') => `<div class="anim demo ${cls}"><img class="bg" src="${src}" alt="" loading="lazy"><img class="fg" src="${src}" alt="Demonstração animada" loading="lazy"></div>`;
+const anim = (name, cls='') => { const dm = demoFor(name); if(dm) return demoBox(dm.src, cls);
+  const a = exImg(name,0), b = exImg(name,1);
   return a ? `<div class="anim ${cls}"><img src="${a}" alt="" loading="lazy">${b?`<img class="b" src="${b}" alt="" loading="lazy">`:''}</div>` : `<div class="anim ${cls} empty"></div>`; };
 const kgStep = name => /halter/i.test(name) ? 1 : 2.5;
 let M = null;   // {i, resting, restFor}
@@ -1421,8 +1438,10 @@ async function getOwn(name){
 async function getLegacy(name){ const m = await idbGet(name+'::male'); if(m) return m; return await idbGet(name+'::female'); }
 
 function photoBlock(name){
-  const [, , files] = exInfo(name);
-  return `<div class="photos" data-own-wrap="${esc(name)}">
+  const [, , files] = exInfo(name), dl = DEMOS[name], sx = state.settings.demoSex || 'M';
+  const demo = dl ? `<div class="demo-head"><small class="eyebrow">DEMONSTRAÇÃO</small>${new Set(dl.map(d => d.sex)).size > 1 ? `<div class="demo-sex"><button data-dsex="M" class="${sx==='M'?'on':''}">♂ Masc.</button><button data-dsex="F" class="${sx==='F'?'on':''}">♀ Fem.</button></div>` : ''}</div>
+    <div class="demo-row">${dl.map(d => `<div class="demo-cell ${d.sex===sx || !dl.some(x=>x.sex===sx) ? '' : 'dim'}" data-sx="${d.sex}">${demoBox(d.src)}</div>`).join('')}</div>` : '';
+  return `${demo}<div class="photos" data-own-wrap="${esc(name)}">
     <div class="ph mine hidden" data-own="${esc(name)}"><img alt="Minha foto"><span>MEU APARELHO</span></div>
     ${files[0]?`<div class="ph"><img src="${exImg(name,0)}" loading="lazy" alt="Posição inicial: ${esc(name)}"><span>POSIÇÃO INICIAL</span></div>`:''}
     ${files[1]?`<div class="ph"><img src="${exImg(name,1)}" loading="lazy" alt="Posição final: ${esc(name)}"><span>POSIÇÃO FINAL</span></div>`:''}
@@ -1594,7 +1613,7 @@ function renderLibrary(){
     <div class="chips"><button class="chip ${!libGroup?'on':''}" data-g="">Todos</button>${GROUPS.map(g => `<button class="chip ${libGroup===g?'on':''}" data-g="${g}">${g} <small style="opacity:.7">${groupCount(g)}</small></button>`).join('')}</div>
     <div id="liblist" style="margin-top:10px">${names.map(n => {
       const b = bestKg(n), inPlan = state.plans.map((p,i) => p.ex.some(e => e[0] === n) ? 'D'+(i+1) : '').filter(Boolean).join(' ');
-      return `<button class="lib-item" data-open="${esc(n)}"><img src="${exImg(n,1)||exImg(n,0)}" loading="lazy" alt=""><div class="t"><strong>${esc(n)}</strong><span class="g">${esc(EX[n][0])}</span> <small>· ${inPlan||'fora da ficha'}${b?` · recorde ${fmtKg(b.kg)} kg`:''}</small></div><span class="chev">${libOpen===n?'▾':'›'}</span></button>
+      return `<button class="lib-item" data-open="${esc(n)}"><img src="${demoFor(n)?.src||exImg(n,1)||exImg(n,0)}" loading="lazy" alt=""><div class="t"><strong>${esc(n)}</strong><span class="g">${esc(EX[n][0])}</span> <small>· ${inPlan||'fora da ficha'}${b?` · recorde ${fmtKg(b.kg)} kg`:''}</small></div><span class="chev">${libOpen===n?'▾':'›'}</span></button>
       ${libOpen===n?`<div class="lib-open">${photoBlock(n)}<p style="margin:10px 0 0;line-height:1.5">${esc(EX[n][1])}</p>${libHistory(n)}</div>`:''}`;
     }).join('') || '<div class="card muted">Nada encontrado.</div>'}</div>`;
   const q2 = $('libq'); q2.oninput = () => { const pos = q2.selectionStart; renderLibrary(); const n = $('libq'); n.focus(); n.setSelectionRange(pos,pos); };
@@ -3253,6 +3272,7 @@ function wireScan(){
   fillCkPhotos(root);
 }
 
+document.addEventListener('click', e => { const b = e.target.closest('[data-dsex]'); if(!b) return; e.preventDefault(); state.settings.demoSex = b.dataset.dsex; state.settingsAt = Date.now(); save(); b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); b.closest('.demo-head').nextElementSibling.querySelectorAll('.demo-cell').forEach(c => c.classList.toggle('dim', c.dataset.sx !== b.dataset.dsex)); });
 /* ---------- navegação ---------- */
 function render(){
   for(const t of ['train','history','library','cardio','evo','cloud']) $(t).classList.toggle('hidden', t !== tab);
