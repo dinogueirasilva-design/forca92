@@ -444,17 +444,27 @@ body.in-patrol .timer{display:none!important}
 .pf-pics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .pf-pics img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px;background:#151b21;display:block}
 .pf-pics.many{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}.pf-pics.many::-webkit-scrollbar{display:none}
-.pf-pics.many img{flex:0 0 auto;height:270px;width:auto;aspect-ratio:auto;object-fit:contain;scroll-snap-align:start}
+.pf-pics.many img{flex:0 0 auto;height:300px;width:auto;max-width:none;aspect-ratio:auto;object-fit:contain;scroll-snap-align:start;cursor:zoom-in}
 .pf-list{margin:10px 0 0;padding-left:18px;font-size:13.5px;line-height:1.5}
 .pf-tr{display:flex;flex-direction:column;gap:6px;margin-top:10px;background:#0f1316;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .pf-tr div{display:grid;grid-template-columns:86px 1fr;gap:8px;font-size:13px}.pf-tr span{color:var(--mut)}
 .pincard{padding:10px}
 .pin-embed{display:flex;flex-direction:column;align-items:center;min-height:60px;overflow:hidden;border-radius:12px}
 .pin-embed > span{max-width:100%!important}
-.pin-embed.ok .pin-fallback{display:none}
-.pin-fallback{display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;width:100%;height:150px;background:#151b21;border:1px dashed var(--line2);border-radius:12px;color:var(--y);font-weight:700;text-decoration:none}
+.pin-fallback{display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;width:100%;height:46px;margin-top:8px;background:#151b21;border:1px dashed var(--line2);border-radius:12px;color:var(--y);font-weight:700;text-decoration:none}
 .pin-bar{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-top:10px;align-items:center}
 .pin-bar select{padding:8px 10px}.pin-bar a{text-decoration:none;display:inline-flex;align-items:center}
+.novgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.novimg{position:relative;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#151b21;aspect-ratio:9/16}
+.novimg img{width:100%;height:100%;object-fit:cover;display:block}
+.novimg small{position:absolute;left:4px;bottom:4px;font-size:10px;font-weight:700;background:rgba(0,0,0,.65);color:var(--y);padding:2px 6px;border-radius:6px}
+.imgview{position:fixed;inset:0;z-index:130;background:rgba(0,0,0,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px}
+.imgview img{max-width:100%;max-height:88vh;object-fit:contain;border-radius:10px}.imgview span{color:#9aa3ad;font-size:12px}.imgview.hidden{display:none}
+.hero92{position:relative;margin:0 0 14px;border-radius:18px;overflow:hidden;border:1px solid #2c3222;aspect-ratio:1024/1210}
+.hero92 img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}
+.hero92::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.88))}
+.hero92-txt{position:absolute;left:16px;right:16px;bottom:14px;z-index:1;display:flex;flex-direction:column;gap:2px}
+.hero92-txt small{font-family:var(--head);letter-spacing:2px;color:var(--y);font-size:12px}.hero92-txt b{font-size:22px;color:#fff}.hero92-txt span{font-size:13px;color:#c8ccd0}
 </style>
 </head>
 <body>
@@ -535,7 +545,7 @@ body.in-patrol .timer{display:none!important}
    FORÇA 92 — V8
    Compatível com os dados da V5–V7 (mesma chave local e mesma tabela).
    ===================================================================== */
-const APP_VERSION = '9.5.1';
+const APP_VERSION = '9.6';
 const KEY = 'forca92.v5';           // mesma chave das versões anteriores: dados preservados
 const CLOUD_KEY = 'forca92.cloud';
 const PENDING_KEY = 'forca92.photoPending';
@@ -791,7 +801,8 @@ function renderTrain(){
   const plan = state.plans[day], d = getDraft(day), saved = !!state.drafts[draftKey(day)];
   const all = d.ex.flatMap(e => e.sets), done = all.filter(s => s.done).length;
   const stale = saved && hasData(d) && d.date && d.date < today();
-  let h = `<div class="pagehead"><div><small>DISCIPLINA · FOCO · EVOLUÇÃO</small><h2>Seu treino</h2></div><span class="badge">D${day+1} / D${state.plans.length}</span></div>
+  let h = `<div class="hero92"><img src="home-pelotao.jpg" alt=""><div class="hero92-txt"><small>MISSÃO DE HOJE · D${day+1}</small><b>${esc(plan.name)}</b><span>${plan.ex.length} exercícios · ${d.startedAt ? 'em andamento' : '~60 min'}</span></div></div>
+  <div class="pagehead"><div><small>DISCIPLINA · FOCO · EVOLUÇÃO</small><h2>Seu treino</h2></div><span class="badge">D${day+1} / D${state.plans.length}</span></div>
   <div class="days" style="grid-template-columns:repeat(${state.plans.length},minmax(0,1fr))">${state.plans.map((p,i) => `<button class="day ${i===day?'sel':''} ${i===state.nextDay?'next':''}" data-day="${i}"><b>D${i+1}</b><span>${esc(p.short||DAY_SHORT[i]||p.name)}</span></button>`).join('')}</div>`;
   if(state.activeBlock){
     const b = state.activeBlock, w = blockWeek(), P = PROGRAMS[b.key];
@@ -2890,6 +2901,7 @@ function wireEvoV9(){
   if($('wSave')) $('wSave').onclick = () => { const v = num(($('wToday').value||'').replace(',', '.')); if(!(v > 30 && v < 250)) return toast('Peso inválido.'); saveTodayWeight(v); renderEvo(); toast('Peso de hoje salvo.'); };
   root.querySelectorAll('[data-nk]').forEach(b => b.onclick = () => { const t = today(), n = state.nutri[t] = {...(state.nutri[t]||{})}; const k = b.dataset.nk, v = +b.dataset.nv; if(n[k] === v) delete n[k]; else n[k] = v; n.at = Date.now(); save(); renderEvo(); });
   if($('kAdj')) $('kAdj').onclick = () => { state.settings.kcalAdj = (state.settings.kcalAdj||0) + +$('kAdj').dataset.adj; state.settingsAt = Date.now(); save(); renderEvo(); toast('Meta de calorias ajustada.'); };
+  root.querySelectorAll('.pf-pics img').forEach(i => i.onclick = () => viewImg(i.getAttribute('src')));
   root.querySelectorAll('[data-prof]').forEach(b => b.onclick = () => { state.settings.profile = state.settings.profile === b.dataset.prof ? null : b.dataset.prof; state.settingsAt = Date.now(); save(); renderEvo(); if(state.settings.profile) toast('Perfil alvo definido.'); });
   if($('kReset')) $('kReset').onclick = () => { state.settings.kcalAdj = 0; state.settingsAt = Date.now(); save(); renderEvo(); };
   if(evoTab === 'semana'){ const rd = reportDue(); if(rd && repWeek === rd.offset){ state.settings.reportSeen = rd.key; state.settingsAt = Date.now(); save(); } }
@@ -2944,24 +2956,27 @@ const PROFILES = [
   {k:'extremo', n:'Militar Extremo', tag:'Massa e força bruta', pics:['m','f','m2','f2','f3'],
    corpo:['Grande e denso, coxas e braços grossos','Trapézio alto, peitoral cheio','Gordura moderada (12–16%)'],
    treino:[['Foco','hipertrofia + força nos básicos'],['Repetições','6–12 (base pesada: agacho, terra, supino, remada)'],['Séries','14–20 por músculo grande na semana'],['Cardio','2× 20–30 min leve (caminhada)'],['Dieta','superávit +300–500 kcal, proteína 2 g/kg']]},
-  {k:'especiais', n:'Forças Especiais', tag:'Forte, seco e resistente', prov:true,
+  {k:'especiais', n:'Forças Especiais', tag:'Forte, seco e resistente', provF:true,
    corpo:['Ombros e costas largos, cintura fina','Seco (10–12% de gordura)','Força relativa alta: muita barra fixa'],
    treino:[['Foco','força (3–6 reps) + hipertrofia (8–12)'],['Base','barra fixa, terra, desenvolvimento, remada'],['Séries','10–16 por músculo'],['Cardio','tiros 2×/sem + corrida 5–8 km 1×/sem'],['Dieta','manutenção ou superávit leve']]},
-  {k:'paraquedista', n:'Paraquedista', tag:'Leve, potente e durável',
+  {k:'paraquedista', n:'Paraquedista', tag:'Leve, potente e durável', pics:['m','m2','f'],
    corpo:['Mais leve e atlético','Pernas e core muito fortes','Resistência alta, articulações protegidas'],
    treino:[['Foco','pernas, core e potência'],['Base','afundo, step-up, saltos, agachamento, prancha'],['Séries','8–14 por músculo'],['Cardio','corrida longa 8–12 km + tiros, marcha com carga'],['Dieta','manutenção']]},
   {k:'fuzileiro', n:'Fuzileiro Anfíbio', tag:'Físico de nadador',
    corpo:['Costas largas em V, ombros fortes','Core blindado, braços resistentes','Funcional dentro e fora da água'],
-   treino:[['Foco','puxadas, ombros e core anti-rotação'],['Base','barra, remadas, desenvolvimento, pallof, farmer walk'],['Séries','10–16, prioridade costas e ombros'],['Cardio','natação ou remo 2×/sem + corrida'],['Dieta','manutenção ou superávit leve']]}
+   treino:[['Foco','puxadas, ombros e core anti-rotação'],['Base','barra, remadas, desenvolvimento, pallof, farmer walk'],['Séries','10–16, prioridade costas e ombros'],['Cardio','natação ou remo 2×/sem + corrida'],['Dieta','manutenção ou superávit leve']]},
+  {k:'resistencia', n:'Resistência Militar', tag:'Pernas de aço e fôlego', pics:['f','m','f2'],
+   corpo:['Pernas e glúteos muito fortes','Tronco firme, braços definidos','Aguenta treino longo e circuito'],
+   treino:[['Foco','pernas, glúteos e resistência muscular'],['Base','agachamento, afundo, terra romeno, empurrar pneu, step-up'],['Séries','12–18 para pernas, 10–14 superiores'],['Cardio','circuito/HIIT 2×/sem + corrida 3–5 km'],['Dieta','manutenção ou superávit leve, proteína 2 g/kg']]}
 ];
 function renderPerfisTab(){
   const cur = state.settings.profile;
   return `<p class="muted" style="font-size:13px;margin:0 0 10px">Escolha o físico que você quer construir. O perfil mostra o corpo, o foco de treino e a dieta de cada tipo. A sua ficha não muda sozinha.</p>
   ${PROFILES.map((p, i) => `<div class="card prof ${cur===p.k?'sel':''}">
     <div class="row"><div><small class="eyebrow">${i+1} · ${p.tag.toUpperCase()}</small><h3 style="font-size:20px">${p.n}</h3></div>${cur===p.k?'<span class="badge">✓ seu alvo</span>':''}</div>
-    <div class="pf-pics ${(p.pics||[]).length > 2 ? 'many' : ''}">${(p.pics || ['m','f']).map(x => `<img src="perfil-${p.k}-${x}.jpg" alt="${p.n}, ${x[0]==='m'?'masculino':'feminino'}" loading="lazy">`).join('')}</div>
+    <div class="pf-pics many">${(p.pics || ['m','f']).map(x => `<img src="perfil-${p.k}-${x}.jpg" alt="${p.n}, ${x[0]==='m'?'masculino':'feminino'}" loading="lazy">`).join('')}</div>
     ${(p.pics||[]).length > 2 ? `<p class="muted" style="font-size:11.5px;margin:6px 0 0;text-align:center">⇠ arraste para ver as ${p.pics.length} fotos ⇢</p>` : ''}
-    ${p.prov ? '<p class="muted" style="font-size:11.5px;margin:6px 0 0">Fotos provisórias (baixa resolução).</p>' : ''}
+    ${p.provF ? '<p class="muted" style="font-size:11.5px;margin:6px 0 0">Foto feminina provisória (baixa resolução).</p>' : ''}
     <ul class="pf-list">${p.corpo.map(x => `<li>${x}</li>`).join('')}</ul>
     <div class="pf-tr">${p.treino.map(([a,b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
     <button class="${cur===p.k?'btn-g':'btn-y'} btn-sm" data-prof="${p.k}" style="width:100%;margin-top:12px">${cur===p.k?'Remover como alvo':'Definir como meu alvo'}</button>
@@ -2982,19 +2997,27 @@ function loadPinterest(){
   s.onerror = () => { loadPinterest.s = false; };
   document.body.appendChild(s);
 }
+const NOV_IMGS = [['Abdômen'],['Costas'],['Ombros'],['Costas'],['Ombros'],['Peito'],['Peito'],['Costas'],['Peito'],['Abdômen'],['Costas'],['Costas'],['Abdômen'],['Costas'],['Costas'],['Costas'],['Ombros'],['Braços'],['Ombros'],['Abdômen']].map(([c], i) => ({src:`nov-${String(i+1).padStart(2,'0')}.jpg`, cat:c}));
+function viewImg(src){
+  let v = $('imgview'); if(!v){ v = document.createElement('div'); v.id = 'imgview'; v.className = 'imgview'; v.onclick = () => v.classList.add('hidden'); document.body.appendChild(v); }
+  v.innerHTML = `<img src="${src}" alt=""><span>toque para fechar</span>`; v.classList.remove('hidden');
+}
 function renderNovidadesTab(){
   const pins = [...state.pins].sort((a,b) => String(b.addedAt).localeCompare(String(a.addedAt)));
-  const cats = ['Todos', ...PIN_CATS.filter(c => pins.some(p => p.cat === c))];
+  const cats = ['Todos', ...PIN_CATS.filter(c => pins.some(p => p.cat === c) || NOV_IMGS.some(x => x.cat === c))];
+  const imgs = NOV_IMGS.filter(x => pinCat === 'Todos' || x.cat === pinCat);
   const list = pins.filter(p => pinCat === 'Todos' || p.cat === pinCat);
   return `<div class="card"><h3>Adicionar do Pinterest</h3>
     <p class="muted" style="font-size:12.5px;margin:4px 0 10px">No Pinterest, toque em Compartilhar › Copiar link e cole aqui.</p>
     <div class="wrow" style="margin-top:0"><input id="pinUrl" placeholder="https://br.pinterest.com/pin/…" inputmode="url" style="font-size:15px;text-align:left"><button class="btn-y" id="pinAdd">Adicionar</button></div>
     <select id="pinNewCat" style="margin-top:8px">${PIN_CATS.map(c => `<option>${c}</option>`).join('')}</select></div>
-  <div class="segx">${cats.map(c => `<button data-pcat="${c}" class="${pinCat===c?'on':''}">${c}${c==='Todos' ? ` · ${pins.length}` : ''}</button>`).join('')}</div>
+  <div class="segx">${cats.map(c => `<button data-pcat="${c}" class="${pinCat===c?'on':''}">${c}${c==='Todos' ? ` · ${pins.length + NOV_IMGS.length}` : ''}</button>`).join('')}</div>
+  ${imgs.length ? `<div class="novgrid">${imgs.map(x => `<button class="novimg" data-view="${x.src}"><img src="${x.src}" alt="${x.cat}" loading="lazy"><small>${x.cat}</small></button>`).join('')}</div>` : ''}
+  <h3 style="margin:16px 0 8px">Pins do Pinterest · ${list.length}</h3>
   ${navigator.onLine ? '' : '<div class="note">Sem internet: os pins aparecem quando conectar.</div>'}
   ${list.map(p => `<div class="card pincard">
     <div class="pin-embed">${p.pin ? `<a data-pin-do="embedPin" data-pin-width="large" data-pin-lang="pt" href="https://www.pinterest.com/pin/${p.pin}/"></a>` : ''}
-      <a class="pin-fallback" href="${esc(p.url)}" target="_blank" rel="noopener"><span style="font-size:30px">▶</span><b>Assistir no Pinterest</b><small class="muted">${esc(p.cat)} · este pin não pode ser exibido dentro do app</small></a></div>
+      <a class="pin-fallback" href="${esc(p.url)}" target="_blank" rel="noopener">▶ Assistir no Pinterest</a></div>
     <div class="pin-bar"><select data-pincat="${esc(p.id)}">${PIN_CATS.map(c => `<option ${p.cat===c?'selected':''}>${c}</option>`).join('')}</select>
       <a class="btn-g btn-sm" href="${esc(p.url)}" target="_blank" rel="noopener">Abrir</a>
       <button class="btn-d btn-sm" data-pindel="${esc(p.id)}" aria-label="Remover">✕</button></div>
@@ -3015,9 +3038,7 @@ function wireNovidades(){
   root.querySelectorAll('[data-pincat]').forEach(s => s.onchange = () => { const p = state.pins.find(x => x.id === s.dataset.pincat); if(p){ p.cat = s.value; p.updatedAt = new Date().toISOString(); save(); } });
   root.querySelectorAll('[data-pindel]').forEach(b => b.onclick = () => { if(!confirm('Remover este pin da lista?')) return; const id = b.dataset.pindel; state.pins = state.pins.filter(x => x.id !== id); state.deleted.pins[id] = Date.now(); save(); renderEvo(); });
   if(root.querySelector('[data-pin-do]') && navigator.onLine) loadPinterest();
-  // pin que o Pinterest não deixa incorporar (vídeo, restrito): mostra o card "Assistir no Pinterest"
-  const check = () => root.querySelectorAll('.pin-embed').forEach(el => { const sp = el.querySelector(':scope > span'); const ok = sp && sp.offsetHeight > 80 && sp.querySelector('img'); el.classList.toggle('ok', !!ok); if(sp && !ok) sp.style.display = 'none'; else if(sp) sp.style.display = ''; });
-  setTimeout(check, 2500); setTimeout(check, 6000);
+  root.querySelectorAll('[data-view]').forEach(b => b.onclick = () => viewImg(b.dataset.view));
 }
 
 /* ---------- navegação ---------- */
