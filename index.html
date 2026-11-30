@@ -417,11 +417,44 @@ body.in-patrol .timer{display:none!important}
 .sp-rank{display:flex;align-items:center;gap:8px;font-family:var(--head);letter-spacing:3px;color:#ffc800;font-size:15px;animation:fadeup .6s .5s both}
 @keyframes spin{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes fadeup{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.splash svg,.sp-rank{animation:none}}
+.splash.photo{gap:0}
+.sp-photo{position:relative;width:100%;max-width:520px;aspect-ratio:900/1114;overflow:hidden}
+.sp-photo img{width:100%;height:100%;object-fit:cover;display:block;animation:kb 2.6s ease-out both}
+.sp-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 50%,rgba(0,0,0,.85) 85%,#000 100%),linear-gradient(90deg,rgba(0,0,0,.35),transparent 25%,transparent 75%,rgba(0,0,0,.35))}
+.sp-txt{position:relative;margin-top:-92px;padding:0 20px;display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;animation:fadeup .7s .35s both}
+.sp-title{font-family:'Black Ops One',Impact,sans-serif;font-size:50px;line-height:1;color:#fff;letter-spacing:2px;text-shadow:0 2px 18px rgba(0,0,0,.8)}.sp-title b{color:#ffc800;font-weight:400}
+.sp-motto{background:#ffc800;color:#16180f;font-weight:800;letter-spacing:3px;font-size:11.5px;padding:8px 22px;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%)}
+.sp-txt small{color:#9aa3ad;letter-spacing:5px;font-size:10.5px;margin-top:2px}
+.splash.photo .sp-rank{animation:none}
+@keyframes kb{from{transform:scale(1.08)}to{transform:scale(1)}}
+/* pelotão: foto larga ocupa a tela toda e desliza da esquerda para a direita */
+.splash.pan{justify-content:flex-end}
+.splash.pan .sp-photo{position:absolute;inset:0;max-width:none;aspect-ratio:auto;width:auto}
+.splash.pan .sp-photo img{height:100%;width:auto;max-width:none;object-fit:initial;animation:pan 3s cubic-bezier(.45,0,.4,1) both}
+.splash.pan .sp-txt{margin:0;padding-bottom:calc(46px + env(safe-area-inset-bottom))}
+@keyframes pan{from{transform:translateX(0)}to{transform:translateX(calc(-100% + 100vw))}}
+@media (min-aspect-ratio:4/3){.splash.pan .sp-photo img{width:100%;height:100%;object-fit:cover;animation:kb 2.6s ease-out both}}
+@media (prefers-reduced-motion:reduce){.splash svg,.sp-rank,.sp-photo img,.sp-txt{animation:none}}
 .p-iv{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#15181c;border:1px solid #36404a;border-radius:14px;padding:10px 14px;margin-bottom:6px;font-variant-numeric:tabular-nums}
 .p-iv b{font-family:var(--head);letter-spacing:1px;font-size:20px}.p-iv span{color:#9aa3ad;font-size:15px;font-weight:600}
 .p-iv.ph-run{border-color:#ffc800}.p-iv.ph-run b{color:#ffc800}.p-iv.ph-rest{border-color:#4a7fb0}.p-iv.ph-rest b{color:#8cc4ff}.p-iv.ph-end b{color:#7fd67a}
 .p-iv.hidden{display:none}
+.prof .eyebrow{font-family:var(--head);letter-spacing:2px;font-size:11px;color:var(--y)}
+.prof.sel{border-color:var(--y)}
+.pf-pics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.pf-pics img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px;background:#151b21;display:block}
+.pf-pics.many{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}.pf-pics.many::-webkit-scrollbar{display:none}
+.pf-pics.many img{flex:0 0 calc(50% - 4px);scroll-snap-align:start}
+.pf-list{margin:10px 0 0;padding-left:18px;font-size:13.5px;line-height:1.5}
+.pf-tr{display:flex;flex-direction:column;gap:6px;margin-top:10px;background:#0f1316;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.pf-tr div{display:grid;grid-template-columns:86px 1fr;gap:8px;font-size:13px}.pf-tr span{color:var(--mut)}
+.pincard{padding:10px}
+.pin-embed{display:flex;flex-direction:column;align-items:center;min-height:60px;overflow:hidden;border-radius:12px}
+.pin-embed > span{max-width:100%!important}
+.pin-embed:has(> span) .pin-fallback{display:none}
+.pin-fallback{display:flex;align-items:center;justify-content:center;width:100%;height:120px;background:#151b21;border:1px dashed var(--line2);border-radius:12px;color:var(--y);font-weight:700;text-decoration:none}
+.pin-bar{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-top:10px;align-items:center}
+.pin-bar select{padding:8px 10px}.pin-bar a{text-decoration:none;display:inline-flex;align-items:center}
 </style>
 </head>
 <body>
@@ -502,7 +535,7 @@ body.in-patrol .timer{display:none!important}
    FORÇA 92 — V8
    Compatível com os dados da V5–V7 (mesma chave local e mesma tabela).
    ===================================================================== */
-const APP_VERSION = '9.0';
+const APP_VERSION = '9.5';
 const KEY = 'forca92.v5';           // mesma chave das versões anteriores: dados preservados
 const CLOUD_KEY = 'forca92.cloud';
 const PENDING_KEY = 'forca92.photoPending';
@@ -557,9 +590,10 @@ function normalize(s){
   for(const f of ['sessions','measurements','bodyScans','planHistory','library']) if(!Array.isArray(s[f])) s[f] = [];
   if(!s.drafts || typeof s.drafts !== 'object') s.drafts = {};
   if(!Array.isArray(s.plans) || !s.plans.length) s.plans = clone(PLANS);
-  s.deleted ||= {}; s.deleted.sessions ||= {}; s.deleted.measurements ||= {}; s.deleted.drafts ||= {}; s.deleted.checkins ||= {}; s.deleted.activities ||= {};
+  s.deleted ||= {}; s.deleted.sessions ||= {}; s.deleted.measurements ||= {}; s.deleted.drafts ||= {}; s.deleted.checkins ||= {}; s.deleted.activities ||= {}; s.deleted.pins ||= {};
   if(!Array.isArray(s.activities)) s.activities = [];
   if(!s.nutri || typeof s.nutri !== 'object') s.nutri = {};
+  if(!Array.isArray(s.pins)) s.pins = defaultPins();
   if(!Array.isArray(s.checkins)) s.checkins = [];
   s.photos ||= {};
   s.settings ||= {}; s.settings.rest ||= 90;
@@ -587,8 +621,8 @@ function maxMap(a={}, b={}){ const o = {...a}; for(const [k,v] of Object.entries
 function merge(a, b){
   a = normalize(clone(a)); b = normalize(clone(b));
   const out = clone(a);
-  out.deleted = { sessions:maxMap(a.deleted.sessions,b.deleted.sessions), measurements:maxMap(a.deleted.measurements,b.deleted.measurements), drafts:maxMap(a.deleted.drafts,b.deleted.drafts), checkins:maxMap(a.deleted.checkins,b.deleted.checkins), activities:maxMap(a.deleted.activities,b.deleted.activities) };
-  for(const f of ['sessions','measurements','bodyScans','planHistory','checkins','activities']){
+  out.deleted = { sessions:maxMap(a.deleted.sessions,b.deleted.sessions), measurements:maxMap(a.deleted.measurements,b.deleted.measurements), drafts:maxMap(a.deleted.drafts,b.deleted.drafts), checkins:maxMap(a.deleted.checkins,b.deleted.checkins), activities:maxMap(a.deleted.activities,b.deleted.activities), pins:maxMap(a.deleted.pins||{},b.deleted.pins||{}) };
+  for(const f of ['sessions','measurements','bodyScans','planHistory','checkins','activities','pins']){
     const m = new Map();
     for(const it of [...b[f], ...a[f]]){ const k = keyOf(it), prev = m.get(k); m.set(k, !prev ? it : (itemStamp(it) >= itemStamp(prev) ? it : prev)); }
     let arr = [...m.values()];
@@ -764,6 +798,7 @@ function renderTrain(){
     if(w > b.weeks) h += `<div class="note"><b>✓ ${esc(b.name)} concluído</b> (${b.weeks} semanas desde ${br(b.startDate)}). Faça o check-in final e escolha:<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${P?.repeatable ? '<button class="btn-y btn-sm" id="blkAgain">Começar novo ciclo</button>' : ''}<button class="${P?.repeatable?'btn-g':'btn-y'} btn-sm" id="blkBack">Voltar à ficha anterior</button><button class="btn-g btn-sm" id="blkKeep">Manter esta ficha</button></div></div>`;
     else h += `<div class="note"><b>${esc(b.name)} · semana ${w} de ${b.weeks}</b><br><span style="font-size:13px">${esc(P?.weekNotes?.[w]||'')}</span></div>`;
   }
+  { const ad = activeDraft(); if(ad && ad.day !== day) h += `<div class="note" style="display:flex;align-items:center;gap:10px;border-color:var(--y)"><span style="flex:1">⏱ Você está vendo o <b>D${day+1}</b>. O treino em andamento é o <b>D${ad.day+1}</b>.</span><button class="btn-y btn-sm" id="goActive" data-d="${ad.day}">Voltar</button></div>`; }
   { const rd = reportDue(); if(rd) h += `<div class="note" style="display:flex;align-items:center;gap:10px"><span style="flex:1">📋 <b>Relatório da semana pronto:</b> séries por músculo, recordes e a missão da próxima semana.</span><button class="btn-y btn-sm" id="repGo" data-off="${rd.offset}">Ver</button></div>`; }
   if(checkinDue()) h += `<div class="note" style="display:flex;align-items:center;gap:10px"><span style="flex:1">📸 <b>Check-in semanal pendente.</b> ${lastCheckin()?`Último em ${br(lastCheckin().date)}.`:'Faça o primeiro para começar a comparar.'}</span><button class="btn-y btn-sm" id="ckGo">Fazer</button></div>`;
   else { const A = analysis(); if(A.verdict === 'trocar') h += `<div class="note" style="display:flex;align-items:center;gap:10px"><span style="flex:1">🔁 <b>Hora de trocar a ficha:</b> ${esc(A.reasons.join('; '))}.</span><button class="btn-y btn-sm" id="planGo">Ver</button></div>`; }
@@ -852,8 +887,11 @@ function wireTrain(){
       if(!filled(s.reps) && /^\d+$/.test(repI.placeholder)){ s.reps = repI.placeholder; repI.value = s.reps; }
       if(!filled(s.kg) || !num(s.reps)){ toast('Preencha carga e repetições desta série.'); (filled(s.kg)?repI:kgI).focus(); return; }
     }
+    if(!s.done && !d.startedAt){
+      if(!confirm(`Iniciar o treino D${day+1} agora? O cronômetro começa a contar.`)) return;
+      startWorkout(true);
+    }
     s.done = !s.done;
-    if(s.done && !d.startedAt){ startWorkout(true); }
     if(s.done){ const pr = checkPR(d, i, j); if(pr){ s.pr = pr.type; showPR(pr); } } else delete s.pr;
     b.classList.toggle('on', s.done); b.closest('.set').classList.toggle('isdone', s.done);
     touch(d); save(); updateCounters(d);
@@ -872,7 +910,8 @@ function wireTrain(){
   $('finish').onclick = finishSession;
   $('startWorkout') && ($('startWorkout').onclick = () => { startWorkout(); keepScroll(renderTrain); });
   $('openMission').onclick = () => openMission();
-  root.querySelectorAll('[data-mission]').forEach(b => b.onclick = () => openMission(+b.dataset.mission));
+  // tocar na foto só mostra fotos e execução (não inicia o treino)
+  root.querySelectorAll('[data-mission]').forEach(b => b.onclick = () => { const det = b.closest('.ex')?.querySelector('details.how'); if(det){ det.open = true; det.scrollIntoView({behavior:'smooth', block:'nearest'}); } });
   $('addEx').onclick = openAddExercise;
   root.querySelectorAll('[data-delex]').forEach(b => b.onclick = () => openRemoveSheet(+b.dataset.delex));
   root.querySelectorAll('[data-swap]').forEach(b => b.onclick = () => openSwapSheet(+b.dataset.swap));
@@ -881,6 +920,7 @@ function wireTrain(){
   $('blkAgain') && ($('blkAgain').onclick = () => { if(confirm('Começar um novo ciclo de 4 semanas com esta ficha?')) restartProgram(); });
   $('blkKeep') && ($('blkKeep').onclick = () => { if(confirm('Encerrar o bloco e continuar com esta ficha?')) endProgram(false); });
   $('planGo') && ($('planGo').onclick = () => { tab = 'evo'; evoTab = 'analise'; render(); window.scrollTo({top:0}); });
+  $('goActive') && ($('goActive').onclick = () => { day = +$('goActive').dataset.d; renderTrain(); window.scrollTo({top:0}); });
   $('repGo') && ($('repGo').onclick = () => { tab = 'evo'; evoTab = 'semana'; repWeek = +$('repGo').dataset.off; render(); window.scrollTo({top:0}); });
 }
 function keepScroll(fn){ const y = window.scrollY; fn(); window.scrollTo({top:y}); }
@@ -904,6 +944,35 @@ function finishSession(){
   stopTimer(); save(); updateSessionBar(); releaseWake();
   tab = 'history'; render(); window.scrollTo({top:0});
   showSummary(record, prs);
+}
+
+/* ---------- fecha sozinho treino esquecido: 3 h depois do start ---------- */
+const AUTO_CLOSE_MS = 3*3600*1000;
+function autoCloseStale(){
+  const now = Date.now(), msgs = [];
+  const stale = Object.entries(state.drafts||{}).filter(([k,d]) => d?.startedAt && now - Date.parse(d.startedAt) >= AUTO_CLOSE_MS)
+    .sort((a,b) => Date.parse(a[1].startedAt) - Date.parse(b[1].startedAt));
+  if(!stale.length) return false;
+  for(const [k, d] of stale){
+    const di = Number.isInteger(d.day) ? d.day : +String(k).replace('active_',''), st = Date.parse(d.startedAt);
+    const done = d.ex.flatMap(e => e.sets).filter(x => x.done && num(x.reps) && filled(x.kg));
+    if(done.length){
+      // término = última anotação do treino (máx. 3 h), para a duração ficar real
+      const end = Math.min(Math.max(stamp(d.updatedAt) || st, st + 60000), st + AUTO_CLOSE_MS), dur = end - st;
+      const prList = []; d.ex.forEach(e => { const b = bestKg(e.name); if(!b) return; let top = null; e.sets.filter(x => x.done).forEach(x => { const kk = num(x.kg), r = num(x.reps); if(!top || kk > top.kg || (kk === top.kg && r > top.reps)) top = {kg:kk, reps:r}; });
+        if(top && (top.kg > b.kg || (top.kg === b.kg && top.reps > b.reps))) prList.push({name:e.name, kg:top.kg, reps:top.reps, type: top.kg > b.kg ? 'carga' : 'reps'}); });
+      const iso = new Date(end).toISOString();
+      state.sessions.push({...clone(d), id:uuid(), prs:prList, planName:state.plans[di]?.name || 'Treino', finishedAt:iso, updatedAt:new Date().toISOString(), planVersion:6,
+        durationMin:Math.max(1, Math.round(dur/60000)), durationSec:Math.round(dur/1000), autoClosed:true});
+      state.nextDay = (di+1) % state.plans.length; state.nextDayAt = new Date().toISOString(); day = state.nextDay;
+      msgs.push(`Treino D${di+1} fechado sozinho (3 h após o início): ${done.length} séries, ${Math.round(dur/60000)} min salvos no histórico.`);
+    } else msgs.push(`Treino D${di+1} aberto há mais de 3 h sem nenhuma série foi descartado.`);
+    delete state.drafts[k]; state.deleted.drafts[k] = Date.now();
+  }
+  if(typeof M !== 'undefined' && M && !$('mission').classList.contains('hidden')) closeMission();
+  stopTimer(); releaseWake(); save(); updateSessionBar();
+  render(); toast(msgs.join(' '), 7000);
+  return true;
 }
 
 /* ---------- cronômetro de descanso ---------- */
@@ -1525,7 +1594,7 @@ function renderEvo(){
   const d28 = new Date(now - 28*864e5).toISOString().slice(0,10);
   const last28 = state.sessions.filter(s => s.date >= d28).length, tgt28 = 4*Math.min(5, state.plans.length), freq = Math.min(100, Math.round(last28/tgt28*100));
   let h = `<div class="pagehead"><div><small>DISCIPLINA GERA RESULTADO</small><h2>Evolução</h2></div><span class="badge">META 92 KG</span></div>
-    <div class="segx" id="segx">${[['resumo','Resumo'],['semana','Semana'],['dieta','Dieta'],['medalhas','Patente'],['checkin','Check-in'],['analise','Análise'],['medidas','Medidas'],['cargas','Cargas']].map(([k,v]) => `<button data-evo="${k}" class="${evoTab===k?'on':''}">${v}</button>`).join('')}</div>`;
+    <div class="segx" id="segx">${[['resumo','Resumo'],['novidades','Novidades'],['perfis','Perfis'],['semana','Semana'],['dieta','Dieta'],['medalhas','Patente'],['checkin','Check-in'],['analise','Análise'],['medidas','Medidas'],['cargas','Cargas']].map(([k,v]) => `<button data-evo="${k}" class="${evoTab===k?'on':''}">${v}</button>`).join('')}</div>`;
   if(evoTab === 'resumo'){
     const delta = cur && prev ? num(cur.weight) - num(prev.weight) : null;
     const pct = cur ? Math.max(0, Math.min(100, (num(cur.weight)/92)*100)) : 0;
@@ -1535,11 +1604,14 @@ function renderEvo(){
       <div class="stat"><small>Treinos no mês</small><b>${monthCount}</b><em class="muted">${now.toLocaleDateString('pt-BR',{month:'long'})}</em></div>
       <div class="stat"><small>Frequência 4 sem.</small><b>${freq}<i>%</i></b><em class="muted">${last28}/${tgt28} treinos</em></div></div>
       ${(() => { const r = rankInfo(); return `<button class="card rankmini" data-evo="medalhas">${rankSvg(r.idx, 40)}<div><small class="eyebrow">PATENTE</small><b>${r.rank}</b><span class="muted">${r.next ? `${r.streak}/${r.next.need} semanas para ${r.next.name}` : 'patente máxima'} · esta semana ${r.thisWeek}/3 treinos</span></div><i>›</i></button>`; })()}
+      ${(() => { const pf = PROFILES.find(x => x.k === state.settings.profile); return pf ? `<button class="card rankmini" data-evo="perfis"><img src="perfil-${pf.k}-m.jpg" alt="" style="width:44px;height:58px;object-fit:cover;border-radius:8px"><div><small class="eyebrow">PERFIL ALVO</small><b>${pf.n}</b><span class="muted">${pf.treino[0][1]}</span></div><i>›</i></button>` : ''; })()}
       <div class="card"><div class="row"><h3>Rumo aos 92 kg</h3><span class="badge">${cur?`faltam ${fmtKg(Math.max(0,92-num(cur.weight)))} kg`:'sem peso'}</span></div>
       <div class="goalbar"><i style="width:${pct}%"></i></div>
       ${lineChart(weights.slice(-16).map(m => ({label:brShort(m.date), y:num(m.weight)})), {unit:' kg', goal:92})}</div>
       <div class="card"><h3>Últimos treinos</h3>${sortedSessions().slice(0,5).map(s => `<div class="row" style="padding:7px 0;border-bottom:1px solid var(--line)"><span>${br(s.date)} · ${esc(s.planName)}</span><small>${Math.round(volume(s)).toLocaleString('pt-BR')} kg</small></div>`).join('') || '<p class="muted">Nenhum ainda.</p>'}</div>`;
   }
+  if(evoTab === 'novidades') h += renderNovidadesTab();
+  if(evoTab === 'perfis') h += renderPerfisTab();
   if(evoTab === 'semana') h += renderSemanaTab();
   if(evoTab === 'dieta') h += renderDietaTab();
   if(evoTab === 'medalhas') h += renderMedalhasTab();
@@ -1565,7 +1637,7 @@ function renderEvo(){
     h += `</div>`;
   }
   $('evo').innerHTML = h;
-  wireEvoV9(); const on = $('segx')?.querySelector('.on'); if(on) $('segx').scrollLeft = on.offsetLeft - 16;
+  wireEvoV9(); if(evoTab === 'novidades') wireNovidades(); const on = $('segx')?.querySelector('.on'); if(on) $('segx').scrollLeft = on.offsetLeft - 16;
   wireEvoExtra();
   $('evo').querySelectorAll('[data-evo]').forEach(b => b.onclick = () => { evoTab = b.dataset.evo; renderEvo(); });
   if($('evoex')) $('evoex').onchange = e => { state.settings.evoEx = e.target.value; persist(); renderEvo(); };
@@ -1673,7 +1745,7 @@ async function pull(){
     const before = JSON.stringify(state);
     if(data?.payload && Object.keys(data.payload).length){
       const merged = merge(state, data.payload);
-      state = merged; migrateAbcd();
+      state = merged; migrateAbcd(); setTimeout(autoCloseStale, 0);
       dirty = JSON.stringify(merged) !== JSON.stringify(data.payload);
       state = merged; persist();
     } else dirty = true;
@@ -2818,6 +2890,7 @@ function wireEvoV9(){
   if($('wSave')) $('wSave').onclick = () => { const v = num(($('wToday').value||'').replace(',', '.')); if(!(v > 30 && v < 250)) return toast('Peso inválido.'); saveTodayWeight(v); renderEvo(); toast('Peso de hoje salvo.'); };
   root.querySelectorAll('[data-nk]').forEach(b => b.onclick = () => { const t = today(), n = state.nutri[t] = {...(state.nutri[t]||{})}; const k = b.dataset.nk, v = +b.dataset.nv; if(n[k] === v) delete n[k]; else n[k] = v; n.at = Date.now(); save(); renderEvo(); });
   if($('kAdj')) $('kAdj').onclick = () => { state.settings.kcalAdj = (state.settings.kcalAdj||0) + +$('kAdj').dataset.adj; state.settingsAt = Date.now(); save(); renderEvo(); toast('Meta de calorias ajustada.'); };
+  root.querySelectorAll('[data-prof]').forEach(b => b.onclick = () => { state.settings.profile = state.settings.profile === b.dataset.prof ? null : b.dataset.prof; state.settingsAt = Date.now(); save(); renderEvo(); if(state.settings.profile) toast('Perfil alvo definido.'); });
   if($('kReset')) $('kReset').onclick = () => { state.settings.kcalAdj = 0; state.settingsAt = Date.now(); save(); renderEvo(); };
   if(evoTab === 'semana'){ const rd = reportDue(); if(rd && repWeek === rd.offset){ state.settings.reportSeen = rd.key; state.settingsAt = Date.now(); save(); } }
 }
@@ -2827,7 +2900,7 @@ function splash(){
   const r = rankInfo(), el = document.createElement('div'); el.className = 'splash'; el.setAttribute('aria-hidden', 'true');
   const star = (cx, cy, R) => { let p = []; for(let k = 0; k < 10; k++){ const a = -Math.PI/2 + k*Math.PI/5, rr = k%2 ? R*0.42 : R; p.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1)); } return `<polygon points="${p.join(' ')}" fill="#ffc800"/>`; };
   const wing = side => [0,1,2,3,4,5,6].map(k => { const len = 75 - k*6, ang = side < 0 ? 145 + k*12 : 35 - k*12, cy = 243 - k*11, cx = side < 0 ? 88.6 + k*4.4 : 311.4 - k*4.4; return `<ellipse cx="${cx}" cy="${cy}" rx="${len}" ry="11" transform="rotate(${ang} ${cx} ${cy})"/>`; }).join('');
-  el.innerHTML = `<svg viewBox="0 0 400 460" width="230" height="264">
+  const brasaoHTML = `<svg viewBox="0 0 400 460" width="230" height="264">
     <text x="200" y="52" text-anchor="middle" font-family="'Black Ops One',Impact,sans-serif" font-size="40" letter-spacing="4" fill="#eef0f2">FORÇA 92</text>
     ${star(200, 92, 15)}${star(160, 104, 11)}${star(240, 104, 11)}
     <g fill="#d0d4d8" stroke="#000" stroke-width="2" class="sp-wings">${wing(-1)}${wing(1)}</g>
@@ -2838,9 +2911,94 @@ function splash(){
     <text x="200" y="399" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="600" font-size="15" textLength="262" lengthAdjust="spacingAndGlyphs" fill="#16180f">DISCIPLINA · FORÇA · EVOLUÇÃO</text>
     <text x="200" y="446" text-anchor="middle" font-family="Oswald,sans-serif" font-size="14" textLength="230" lengthAdjust="spacingAndGlyphs" fill="#9aa3ad">DS DESENVOLVIMENTO</text></svg>
     <div class="sp-rank">${rankSvg(r.idx, 30)}<span>${r.rank.toUpperCase()}</span></div>`;
+  // foto de abertura (splash.jpg); se não carregar, mostra o brasão
+  el.classList.add('photo');
+  el.classList.add('pan');
+  el.innerHTML = `<div class="sp-photo"><img src="splash.jpg" alt=""></div>
+    <div class="sp-txt"><div class="sp-title">FORÇA <b>92</b></div><div class="sp-motto">DISCIPLINA · FORÇA · EVOLUÇÃO</div>
+    <div class="sp-rank">${rankSvg(r.idx, 30)}<span>${r.rank.toUpperCase()}</span></div><small>DS DESENVOLVIMENTO</small></div>`;
+  el.querySelector('img').onerror = () => { el.classList.remove('photo'); el.innerHTML = brasaoHTML; };
   document.body.appendChild(el);
-  setTimeout(() => el.classList.add('out'), 1500);
-  setTimeout(() => el.remove(), 2100);
+  setTimeout(() => el.classList.add('out'), 3700);
+  setTimeout(() => el.remove(), 4300);
+}
+
+/* ---------- Perfis (biotipo alvo) ---------- */
+const PROFILES = [
+  {k:'extremo', n:'Militar Extremo', tag:'Massa e força bruta', pics:['m','f','m2','f2','f3'],
+   corpo:['Grande e denso, coxas e braços grossos','Trapézio alto, peitoral cheio','Gordura moderada (12–16%)'],
+   treino:[['Foco','hipertrofia + força nos básicos'],['Repetições','6–12 (base pesada: agacho, terra, supino, remada)'],['Séries','14–20 por músculo grande na semana'],['Cardio','2× 20–30 min leve (caminhada)'],['Dieta','superávit +300–500 kcal, proteína 2 g/kg']]},
+  {k:'especiais', n:'Forças Especiais', tag:'Forte, seco e resistente', prov:true,
+   corpo:['Ombros e costas largos, cintura fina','Seco (10–12% de gordura)','Força relativa alta: muita barra fixa'],
+   treino:[['Foco','força (3–6 reps) + hipertrofia (8–12)'],['Base','barra fixa, terra, desenvolvimento, remada'],['Séries','10–16 por músculo'],['Cardio','tiros 2×/sem + corrida 5–8 km 1×/sem'],['Dieta','manutenção ou superávit leve']]},
+  {k:'paraquedista', n:'Paraquedista', tag:'Leve, potente e durável',
+   corpo:['Mais leve e atlético','Pernas e core muito fortes','Resistência alta, articulações protegidas'],
+   treino:[['Foco','pernas, core e potência'],['Base','afundo, step-up, saltos, agachamento, prancha'],['Séries','8–14 por músculo'],['Cardio','corrida longa 8–12 km + tiros, marcha com carga'],['Dieta','manutenção']]},
+  {k:'fuzileiro', n:'Fuzileiro Anfíbio', tag:'Físico de nadador',
+   corpo:['Costas largas em V, ombros fortes','Core blindado, braços resistentes','Funcional dentro e fora da água'],
+   treino:[['Foco','puxadas, ombros e core anti-rotação'],['Base','barra, remadas, desenvolvimento, pallof, farmer walk'],['Séries','10–16, prioridade costas e ombros'],['Cardio','natação ou remo 2×/sem + corrida'],['Dieta','manutenção ou superávit leve']]}
+];
+function renderPerfisTab(){
+  const cur = state.settings.profile;
+  return `<p class="muted" style="font-size:13px;margin:0 0 10px">Escolha o físico que você quer construir. O perfil mostra o corpo, o foco de treino e a dieta de cada tipo. A sua ficha não muda sozinha.</p>
+  ${PROFILES.map((p, i) => `<div class="card prof ${cur===p.k?'sel':''}">
+    <div class="row"><div><small class="eyebrow">${i+1} · ${p.tag.toUpperCase()}</small><h3 style="font-size:20px">${p.n}</h3></div>${cur===p.k?'<span class="badge">✓ seu alvo</span>':''}</div>
+    <div class="pf-pics ${(p.pics||[]).length > 2 ? 'many' : ''}">${(p.pics || ['m','f']).map(x => `<img src="perfil-${p.k}-${x}.jpg" alt="${p.n}, ${x[0]==='m'?'masculino':'feminino'}" loading="lazy">`).join('')}</div>
+    ${(p.pics||[]).length > 2 ? `<p class="muted" style="font-size:11.5px;margin:6px 0 0;text-align:center">⇠ arraste para ver as ${p.pics.length} fotos ⇢</p>` : ''}
+    ${p.prov ? '<p class="muted" style="font-size:11.5px;margin:6px 0 0">Fotos provisórias (baixa resolução).</p>' : ''}
+    <ul class="pf-list">${p.corpo.map(x => `<li>${x}</li>`).join('')}</ul>
+    <div class="pf-tr">${p.treino.map(([a,b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
+    <button class="${cur===p.k?'btn-g':'btn-y'} btn-sm" data-prof="${p.k}" style="width:100%;margin-top:12px">${cur===p.k?'Remover como alvo':'Definir como meu alvo'}</button>
+  </div>`).join('')}`;
+}
+
+/* ---------- Novidades: pins do Pinterest (incorporação oficial) ---------- */
+const PIN_CATS = ['Geral','Peito','Costas','Ombros','Braços','Pernas','Abdômen','Cardio'];
+const pinIdOf = url => (String(url).match(/pinterest\.[a-z.]+\/pin\/(\d+)/i) || [])[1] || null;
+function defaultPins(){ return ['1106126358516057226','739786676332841841','753016000253843377','349803096083169471','949204059013918764','616148792815444541','720083427979588164','923941679837740146'].map((id, i) => ({id:'pin-'+id, pin:id, url:`https://br.pinterest.com/pin/${id}/`, cat:'Geral', note:'', addedAt:'2026-11-30T12:00:0'+i+'Z', updatedAt:'2026-11-30T12:00:00Z'})); }
+let pinCat = 'Todos';
+function loadPinterest(){
+  if(window.PinUtils){ try{ window.PinUtils.build(); }catch(e){} return; }
+  if(loadPinterest.s) return; loadPinterest.s = true;
+  const s = document.createElement('script'); s.async = true; s.defer = true; s.src = 'https://assets.pinterest.com/js/pinit.js';
+  s.setAttribute('data-pin-build', 'f92PinBuild');
+  window.f92PinBuild = () => {}; s.onload = () => { try{ window.PinUtils?.build(); }catch(e){} };
+  s.onerror = () => { loadPinterest.s = false; };
+  document.body.appendChild(s);
+}
+function renderNovidadesTab(){
+  const pins = [...state.pins].sort((a,b) => String(b.addedAt).localeCompare(String(a.addedAt)));
+  const cats = ['Todos', ...PIN_CATS.filter(c => pins.some(p => p.cat === c))];
+  const list = pins.filter(p => pinCat === 'Todos' || p.cat === pinCat);
+  return `<div class="card"><h3>Adicionar do Pinterest</h3>
+    <p class="muted" style="font-size:12.5px;margin:4px 0 10px">No Pinterest, toque em Compartilhar › Copiar link e cole aqui.</p>
+    <div class="wrow" style="margin-top:0"><input id="pinUrl" placeholder="https://br.pinterest.com/pin/…" inputmode="url" style="font-size:15px;text-align:left"><button class="btn-y" id="pinAdd">Adicionar</button></div>
+    <select id="pinNewCat" style="margin-top:8px">${PIN_CATS.map(c => `<option>${c}</option>`).join('')}</select></div>
+  <div class="segx">${cats.map(c => `<button data-pcat="${c}" class="${pinCat===c?'on':''}">${c}${c==='Todos' ? ` · ${pins.length}` : ''}</button>`).join('')}</div>
+  ${navigator.onLine ? '' : '<div class="note">Sem internet: os pins aparecem quando conectar.</div>'}
+  ${list.map(p => `<div class="card pincard">
+    <div class="pin-embed">${p.pin ? `<a data-pin-do="embedPin" data-pin-width="large" data-pin-lang="pt" href="https://www.pinterest.com/pin/${p.pin}/"></a>` : ''}
+      <a class="pin-fallback" href="${esc(p.url)}" target="_blank" rel="noopener">📌 Abrir no Pinterest</a></div>
+    <div class="pin-bar"><select data-pincat="${esc(p.id)}">${PIN_CATS.map(c => `<option ${p.cat===c?'selected':''}>${c}</option>`).join('')}</select>
+      <a class="btn-g btn-sm" href="${esc(p.url)}" target="_blank" rel="noopener">Abrir</a>
+      <button class="btn-d btn-sm" data-pindel="${esc(p.id)}" aria-label="Remover">✕</button></div>
+  </div>`).join('') || '<div class="card muted">Nenhum pin nesta categoria.</div>'}`;
+}
+function wireNovidades(){
+  const root = $('evo');
+  root.querySelectorAll('[data-pcat]').forEach(b => b.onclick = () => { pinCat = b.dataset.pcat; renderEvo(); });
+  if($('pinAdd')) $('pinAdd').onclick = () => {
+    const url = ($('pinUrl').value||'').trim(), id = pinIdOf(url);
+    if(!/^https?:\/\/(\w+\.)?(pinterest\.[a-z.]+|pin\.it)\//i.test(url)) return toast('Cole um link do Pinterest.');
+    if(id && state.pins.some(p => p.pin === id)) return toast('Esse pin já está na lista.');
+    const now = new Date().toISOString();
+    state.pins.push({id: id ? 'pin-'+id : uuid(), pin:id, url: id ? `https://br.pinterest.com/pin/${id}/` : url, cat:$('pinNewCat').value, note:'', addedAt:now, updatedAt:now});
+    if(id) delete state.deleted.pins['pin-'+id];
+    save(); pinCat = 'Todos'; renderEvo(); toast(id ? 'Pin adicionado.' : 'Link curto salvo (abre no Pinterest).');
+  };
+  root.querySelectorAll('[data-pincat]').forEach(s => s.onchange = () => { const p = state.pins.find(x => x.id === s.dataset.pincat); if(p){ p.cat = s.value; p.updatedAt = new Date().toISOString(); save(); } });
+  root.querySelectorAll('[data-pindel]').forEach(b => b.onclick = () => { if(!confirm('Remover este pin da lista?')) return; const id = b.dataset.pindel; state.pins = state.pins.filter(x => x.id !== id); state.deleted.pins[id] = Date.now(); save(); renderEvo(); });
+  if(root.querySelector('[data-pin-do]') && navigator.onLine) loadPinterest();
 }
 
 /* ---------- navegação ---------- */
@@ -2861,6 +3019,9 @@ if(activeDraft() && state.settings.keepAwake !== false) requestWake();
 openPhotoDB().then(() => fillOwnPhotos(document)).catch(() => {});
 render();
 splash();
+autoCloseStale();
+setInterval(autoCloseStale, 60000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) autoCloseStale(); });
 if(P){ openPatrol(); watchGps(); }
 connect();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
