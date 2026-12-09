@@ -580,7 +580,7 @@ body.in-patrol .timer{display:none!important}
    FORÇA 92 — V8
    Compatível com os dados da V5–V7 (mesma chave local e mesma tabela).
    ===================================================================== */
-const APP_VERSION = '9.11';
+const APP_VERSION = '9.12';
 const KEY = 'forca92.v5';           // mesma chave das versões anteriores: dados preservados
 const CLOUD_KEY = 'forca92.cloud';
 const PENDING_KEY = 'forca92.photoPending';
@@ -750,18 +750,24 @@ const PROGRAMS = {
 if(migrateAbcdV2()) persist();
 // V8.7: ajustes pedidos no ABCD aplicados na ficha ativa (só onde o exercício antigo ainda está)
 // V9.10: ABCD v2.1 (trapézio, panturrilha, ordem A → C → B → D) — troca a ficha inteira uma vez, guardando a anterior no histórico
-function migrateAbcdV2(){
-  if(state.activeBlock?.key !== 'abcd' || state.plans.length !== 4) return false;
-  if(state.plans.some(p => p.ex.some(x => x[0] === 'Encolhimento na máquina'))) return false;
-  if(Object.values(state.drafts || {}).some(d => d?.ex?.some(e => e.sets?.some(x => x.done)))) return false; // treino em andamento: aplica depois
+function isAbcdLike(){ return state.plans.length === 4 && /^A · Pernas/.test(state.plans[0]?.name || '') && state.plans.some(p => /Costas \+ Bíceps/.test(p.name)); }
+function abcdV21(){ return state.plans.some(p => p.ex.some(x => x[0] === 'Encolhimento na máquina')); }
+function migrateAbcdV2(force){
+  if(abcdV21() || !isAbcdLike()) return false;
+  if(!force && state.activeBlock?.key !== 'abcd') return false;
+  // treino em andamento de verdade (iniciado há menos de 3 h com série feita): espera terminar
+  const live = Object.values(state.drafts || {}).some(d => d?.startedAt && Date.now() - Date.parse(d.startedAt) < 3*3600e3 && d.ex?.some(e => e.sets?.some(x => x.done)));
+  if(live && !force) return false;
   const v2 = clone(PROGRAMS.abcd.plans), nowIso = new Date().toISOString();
   state.planHistory.push({id:uuid(), date:nowIso, reason:'ABCD v2.1: trapézio e panturrilha, máquinas e polias, ordem A → C → B → D', plans:clone(state.plans), version:state.planVersion||6});
+  // ordem antiga A, B, C, D → nova A, C, B, D: o próximo treino continua sendo o mesmo grupo
+  const oldNames = state.plans.map(p => p.name.slice(0,1)), newIdx = l => v2.findIndex(p => p.name.startsWith(l));
+  const nd = newIdx(oldNames[state.nextDay] || 'A');
   state.plans = v2; state.plansAt = nowIso;
-  // a ficha antiga estava na ordem A, B, C, D: o próximo treino continua sendo o mesmo grupo
-  const map = [0, 2, 1, 3];
-  state.nextDay = map[state.nextDay] ?? 0; state.nextDayAt = nowIso;
+  state.nextDay = nd >= 0 ? nd : 0; state.nextDayAt = nowIso;
   try{ day = state.nextDay; }catch(e){}
-  for(const k of Object.keys(state.drafts || {})){ delete state.drafts[k]; state.deleted.drafts[k] = Date.now(); }
+  // rascunhos sem série feita são descartados; treinos com séries feitas são mantidos como estão
+  for(const [k, d] of Object.entries(state.drafts || {})) if(!d?.ex?.some(e => e.sets?.some(x => x.done))){ delete state.drafts[k]; state.deleted.drafts[k] = Date.now(); }
   return true;
 }
 function migrateAbcd(){
@@ -862,6 +868,7 @@ function renderTrain(){
   let h = `<div class="hero92"><img src="${heroFor(day)}" alt=""><div class="hero92-txt"><small>MISSÃO DE HOJE · D${day+1}</small><b>${esc(plan.name)}</b><span>${plan.ex.length} exercícios · ${d.startedAt ? 'em andamento' : '~60 min'}</span></div></div>
   <div class="pagehead"><div><small>DISCIPLINA · FOCO · EVOLUÇÃO</small><h2>Seu treino</h2></div><span class="badge">D${day+1} / D${state.plans.length}</span></div>
   <div class="days" style="grid-template-columns:repeat(${state.plans.length},minmax(0,1fr))">${state.plans.map((p,i) => `<button class="day ${i===day?'sel':''} ${i===state.nextDay?'next':''}" data-day="${i}"><b>D${i+1}</b><span>${esc(p.short||DAY_SHORT[i]||p.name)}</span></button>`).join('')}</div>`;
+  if(isAbcdLike() && !abcdV21()) h += `<div class="note" style="border-color:var(--y)"><b>Nova ficha ABCD v2.1 disponível</b><br><span style="font-size:13px">Mais ombro, trapézio, bíceps e panturrilha, com máquinas e polias. A ficha atual fica guardada no histórico.</span><button class="btn-y w100" id="abcdUp" style="margin-top:10px">Atualizar minha ficha agora</button></div>`;
   if(state.activeBlock){
     const b = state.activeBlock, w = blockWeek(), P = PROGRAMS[b.key];
     if(w > b.weeks) h += `<div class="note"><b>✓ ${esc(b.name)} concluído</b> (${b.weeks} semanas desde ${br(b.startDate)}). Faça o check-in final e escolha:<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${P?.repeatable ? '<button class="btn-y btn-sm" id="blkAgain">Começar novo ciclo</button>' : ''}<button class="${P?.repeatable?'btn-g':'btn-y'} btn-sm" id="blkBack">Voltar à ficha anterior</button><button class="btn-g btn-sm" id="blkKeep">Manter esta ficha</button></div></div>`;
@@ -3322,6 +3329,7 @@ function wireScan(){
 }
 
 document.addEventListener('click', e => { const b = e.target.closest('[data-dsex]'); if(!b) return; e.preventDefault(); state.settings.demoSex = b.dataset.dsex; state.settingsAt = Date.now(); save(); b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); b.closest('.demo-head').nextElementSibling.querySelectorAll('.demo-cell').forEach(c => c.classList.toggle('dim', c.dataset.sx !== b.dataset.dsex)); });
+document.addEventListener('click', e => { if(!e.target.closest('#abcdUp')) return; if(migrateAbcdV2(true)){ save(); render(); window.scrollTo({top:0}); toast('Ficha ABCD v2.1 aplicada.', 3500); } else toast('Não foi possível aplicar: a ficha atual não é o ABCD.', 4000); });
 /* ---------- navegação ---------- */
 function render(){
   for(const t of ['train','history','library','cardio','evo','cloud']) $(t).classList.toggle('hidden', t !== tab);
