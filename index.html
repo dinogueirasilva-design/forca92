@@ -580,7 +580,7 @@ body.in-patrol .timer{display:none!important}
    FORÇA 92 — V8
    Compatível com os dados da V5–V7 (mesma chave local e mesma tabela).
    ===================================================================== */
-const APP_VERSION = '9.13';
+const APP_VERSION = '9.14';
 const KEY = 'forca92.v5';           // mesma chave das versões anteriores: dados preservados
 const CLOUD_KEY = 'forca92.cloud';
 const PENDING_KEY = 'forca92.photoPending';
@@ -857,7 +857,7 @@ const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="
 
 // foto do topo de cada dia (D2–D5: duas fotos lado a lado)
 function heroFor(d){
-  const pools = [['home-pelotao.jpg'], ['home-d2.jpg'], ['home-d3.jpg'], ['home-d4.jpg'], ['home-d5.jpg']];
+  const pools = [['home-pelotao.jpg'], ['home-d2.jpg'], ['home-d3.jpg'], ['home-d5.jpg'], ['home-d4.jpg']];
   const pool = pools[d % pools.length], wk = Math.floor(Date.parse(mondayOf(today())+'T12:00:00')/604800000);
   return pool[wk % pool.length];
 }
