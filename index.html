@@ -500,6 +500,14 @@ body.in-patrol .timer{display:none!important}
 .vid-play::before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(0,0,0,.75))}.vid-play span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:var(--y);color:#111;font-size:24px;display:grid;place-items:center;padding-left:4px}
 .vid-play b{position:relative;color:#fff;font-size:14px}.vid-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}.vid-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vid-tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.vid-tools a,.vid-tools button{font-size:12px;padding:6px 10px;border-radius:8px;background:#232b33;border:1px solid var(--line2);color:var(--txt);text-decoration:none;font-weight:600}
+.tafTool{position:fixed;inset:0;z-index:120;background:#07090b;padding:max(18px,env(safe-area-inset-top)) 16px 24px;display:flex;flex-direction:column}
+.tt-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.tt-top b{font-size:18px}
+.tt-clock{text-align:center;font-family:var(--head);font-size:44px;color:var(--mut)}.tt-clock.run{color:var(--y)}
+.tt-big{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:24px;background:#12171c;border:2px solid var(--line2);font-family:var(--head);font-size:120px;color:#fff;line-height:1}
+.tt-big small{font-family:inherit;font-size:14px;color:var(--mut);margin-top:10px;letter-spacing:1px}
+.tafrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.tafrow>div:first-child{flex:1}.tafrow small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.tafin{display:flex;gap:6px;align-items:center}.tafin input{width:84px}.tafres{margin:10px 0}.tafres .row span{font-size:14px}
+.card.tac{border-color:#3b3412;background:linear-gradient(180deg,#17150b,#111518)}
 </style>
 </head>
 <body>
@@ -580,7 +588,7 @@ body.in-patrol .timer{display:none!important}
    FORÇA 92 — V8
    Compatível com os dados da V5–V7 (mesma chave local e mesma tabela).
    ===================================================================== */
-const APP_VERSION = '9.14';
+const APP_VERSION = '9.15';
 const KEY = 'forca92.v5';           // mesma chave das versões anteriores: dados preservados
 const CLOUD_KEY = 'forca92.cloud';
 const PENDING_KEY = 'forca92.photoPending';
@@ -635,11 +643,12 @@ function normalize(s){
   for(const f of ['sessions','measurements','bodyScans','planHistory','library']) if(!Array.isArray(s[f])) s[f] = [];
   if(!s.drafts || typeof s.drafts !== 'object') s.drafts = {};
   if(!Array.isArray(s.plans) || !s.plans.length) s.plans = clone(PLANS);
-  s.deleted ||= {}; s.deleted.sessions ||= {}; s.deleted.measurements ||= {}; s.deleted.drafts ||= {}; s.deleted.checkins ||= {}; s.deleted.activities ||= {}; s.deleted.pins ||= {}; s.deleted.scans ||= {};
+  s.deleted ||= {}; s.deleted.sessions ||= {}; s.deleted.measurements ||= {}; s.deleted.drafts ||= {}; s.deleted.checkins ||= {}; s.deleted.activities ||= {}; s.deleted.pins ||= {}; s.deleted.scans ||= {}; s.deleted.tafTests ||= {};
   if(!Array.isArray(s.activities)) s.activities = [];
   if(!s.nutri || typeof s.nutri !== 'object') s.nutri = {};
   if(!Array.isArray(s.pins)) s.pins = defaultPins();
   if(!Array.isArray(s.scans)) s.scans = [];
+  if(!Array.isArray(s.tafTests)) s.tafTests = [];
   if(!Array.isArray(s.checkins)) s.checkins = [];
   s.photos ||= {};
   s.settings ||= {}; s.settings.rest ||= 90;
@@ -667,8 +676,8 @@ function maxMap(a={}, b={}){ const o = {...a}; for(const [k,v] of Object.entries
 function merge(a, b){
   a = normalize(clone(a)); b = normalize(clone(b));
   const out = clone(a);
-  out.deleted = { sessions:maxMap(a.deleted.sessions,b.deleted.sessions), measurements:maxMap(a.deleted.measurements,b.deleted.measurements), drafts:maxMap(a.deleted.drafts,b.deleted.drafts), checkins:maxMap(a.deleted.checkins,b.deleted.checkins), activities:maxMap(a.deleted.activities,b.deleted.activities), pins:maxMap(a.deleted.pins||{},b.deleted.pins||{}), scans:maxMap(a.deleted.scans||{},b.deleted.scans||{}) };
-  for(const f of ['sessions','measurements','bodyScans','planHistory','checkins','activities','pins','scans']){
+  out.deleted = { sessions:maxMap(a.deleted.sessions,b.deleted.sessions), measurements:maxMap(a.deleted.measurements,b.deleted.measurements), drafts:maxMap(a.deleted.drafts,b.deleted.drafts), checkins:maxMap(a.deleted.checkins,b.deleted.checkins), activities:maxMap(a.deleted.activities,b.deleted.activities), pins:maxMap(a.deleted.pins||{},b.deleted.pins||{}), scans:maxMap(a.deleted.scans||{},b.deleted.scans||{}), tafTests:maxMap(a.deleted.tafTests||{},b.deleted.tafTests||{}) };
+  for(const f of ['sessions','measurements','bodyScans','planHistory','checkins','activities','pins','scans','tafTests']){
     const m = new Map();
     for(const it of [...b[f], ...a[f]]){ const k = keyOf(it), prev = m.get(k); m.set(k, !prev ? it : (itemStamp(it) >= itemStamp(prev) ? it : prev)); }
     let arr = [...m.values()];
@@ -890,6 +899,7 @@ function renderTrain(){
     <p class="muted" style="font-size:12.5px;margin:0">Um exercício por tela, botões grandes e descanso automático. ${d.startedAt ? '' : 'Ou registre pela lista abaixo: <button class="btn-sm" style="background:none;color:var(--y);padding:0" id="startWorkout">só iniciar o cronômetro</button>.'}</p></div></div>`;
   h += d.ex.map((e,i) => exerciseCard(e,i,d)).join('');
   h += `<button class="addex" id="addEx">＋ Adicionar exercício a este treino</button>`;
+  h += tacticalCard(day);
   h += `<div class="card finish"><div class="row"><h3>Concluir sessão</h3><span class="muted" id="donecount">${done} séries feitas</span></div>
     <button class="btn-y big" id="finish">✓ Finalizar e registrar treino</button>
     <p class="muted" style="font-size:12px;margin:8px 0 0">O dia só avança depois de finalizar. Séries não marcadas não entram no histórico.</p></div>`;
@@ -1711,11 +1721,11 @@ function renderEvo(){
   const monthCount = state.sessions.filter(s => String(s.date).startsWith(ym)).length;
   const d28 = new Date(now - 28*864e5).toISOString().slice(0,10);
   const last28 = state.sessions.filter(s => s.date >= d28).length, tgt28 = 4*Math.min(5, state.plans.length), freq = Math.min(100, Math.round(last28/tgt28*100));
-  let h = `<div class="pagehead"><div><small>DISCIPLINA GERA RESULTADO</small><h2>Evolução</h2></div><span class="badge">META 92 KG</span></div>
-    <div class="segx" id="segx">${[['resumo','Resumo'],['scan','BodyScan'],['novidades','Novidades'],['perfis','Perfis'],['semana','Semana'],['dieta','Dieta'],['medalhas','Patente'],['checkin','Check-in'],['analise','Análise'],['medidas','Medidas'],['cargas','Cargas']].map(([k,v]) => `<button data-evo="${k}" class="${evoTab===k?'on':''}">${v}</button>`).join('')}</div>`;
+  let h = `<div class="pagehead"><div><small>DISCIPLINA GERA RESULTADO</small><h2>Evolução</h2></div><span class="badge">META ${goalW()} KG</span></div>
+    <div class="segx" id="segx">${[['resumo','Resumo'],['scan','BodyScan'],['novidades','Novidades'],['perfis','Perfis'],['semana','Semana'],['dieta','Dieta'],['taf','TAF'],['medalhas','Patente'],['checkin','Check-in'],['analise','Análise'],['medidas','Medidas'],['cargas','Cargas']].map(([k,v]) => `<button data-evo="${k}" class="${evoTab===k?'on':''}">${v}</button>`).join('')}</div>`;
   if(evoTab === 'resumo'){
     const delta = cur && prev ? num(cur.weight) - num(prev.weight) : null;
-    const pct = cur ? Math.max(0, Math.min(100, (num(cur.weight)/92)*100)) : 0;
+    const pct = cur ? Math.max(0, Math.min(100, (Math.min(num(cur.weight), goalW())/Math.max(num(cur.weight), goalW()))*100)) : 0;
     h += `<div class="grid3" style="margin-bottom:12px">
       ${trend ? `<div class="stat"><small>Peso (média 7 d)</small><b>${fmtKg(trend.cur)}<i> kg</i></b><em class="${trend.diff>=0?'up':'down'}">${trend.diff>=0?'▲':'▼'} ${fmtKg(Math.abs(trend.diff))} kg/sem</em></div>`
         : `<div class="stat"><small>Peso atual</small><b>${cur?fmtKg(cur.weight):'—'}<i> kg</i></b>${delta!=null?`<em class="${delta>=0?'up':'down'}">${delta>=0?'▲':'▼'} ${fmtKg(Math.abs(delta))} kg</em>`:'<em class="muted">—</em>'}</div>`}
@@ -1723,9 +1733,9 @@ function renderEvo(){
       <div class="stat"><small>Frequência 4 sem.</small><b>${freq}<i>%</i></b><em class="muted">${last28}/${tgt28} treinos</em></div></div>
       ${(() => { const r = rankInfo(); return `<button class="card rankmini" data-evo="medalhas">${rankSvg(r.idx, 40)}<div><small class="eyebrow">PATENTE</small><b>${r.rank}</b><span class="muted">${r.next ? `${r.streak}/${r.next.need} semanas para ${r.next.name}` : 'patente máxima'} · esta semana ${r.thisWeek}/3 treinos</span></div><i>›</i></button>`; })()}
       ${(() => { const pf = PROFILES.find(x => x.k === state.settings.profile); return pf ? `<button class="card rankmini" data-evo="perfis"><img src="perfil-${pf.k}-m.jpg" alt="" style="width:44px;height:58px;object-fit:cover;border-radius:8px"><div><small class="eyebrow">PERFIL ALVO</small><b>${pf.n}</b><span class="muted">${pf.treino[0][1]}</span></div><i>›</i></button>` : ''; })()}
-      <div class="card"><div class="row"><h3>Rumo aos 92 kg</h3><span class="badge">${cur?`faltam ${fmtKg(Math.max(0,92-num(cur.weight)))} kg`:'sem peso'}</span></div>
+      <div class="card"><div class="row"><h3>Rumo aos ${goalW()} kg</h3><span class="badge">${cur?(Math.abs(goalW()-num(cur.weight)) < 0.05 ? 'meta atingida' : `faltam ${num(cur.weight) > goalW() ? 'perder' : 'ganhar'} ${fmtKg(Math.abs(goalW()-num(cur.weight)))} kg`):'sem peso'}</span></div>
       <div class="goalbar"><i style="width:${pct}%"></i></div>
-      ${lineChart(weights.slice(-16).map(m => ({label:brShort(m.date), y:num(m.weight)})), {unit:' kg', goal:92})}</div>
+      ${lineChart(weights.slice(-16).map(m => ({label:brShort(m.date), y:num(m.weight)})), {unit:' kg', goal:goalW()})}</div>
       <div class="card"><h3>Últimos treinos</h3>${sortedSessions().slice(0,5).map(s => `<div class="row" style="padding:7px 0;border-bottom:1px solid var(--line)"><span>${br(s.date)} · ${esc(s.planName)}</span><small>${Math.round(volume(s)).toLocaleString('pt-BR')} kg</small></div>`).join('') || '<p class="muted">Nenhum ainda.</p>'}</div>`;
   }
   if(evoTab === 'scan') h += renderScanTab();
@@ -1733,6 +1743,7 @@ function renderEvo(){
   if(evoTab === 'perfis') h += renderPerfisTab();
   if(evoTab === 'semana') h += renderSemanaTab();
   if(evoTab === 'dieta') h += renderDietaTab();
+  if(evoTab === 'taf') h += renderTafTab();
   if(evoTab === 'medalhas') h += renderMedalhasTab();
   if(evoTab === 'checkin') h += renderCheckinTab();
   if(evoTab === 'analise') h += renderAnaliseTab();
@@ -1756,7 +1767,7 @@ function renderEvo(){
     h += `</div>`;
   }
   $('evo').innerHTML = h;
-  wireEvoV9(); if(evoTab === 'novidades') wireNovidades(); if(evoTab === 'scan') wireScan(); const on = $('segx')?.querySelector('.on'); if(on) $('segx').scrollLeft = on.offsetLeft - 16;
+  wireEvoV9(); if(evoTab === 'novidades') wireNovidades(); if(evoTab === 'scan') wireScan(); if(evoTab === 'taf') wireTaf(); const on = $('segx')?.querySelector('.on'); if(on) $('segx').scrollLeft = on.offsetLeft - 16;
   wireEvoExtra();
   $('evo').querySelectorAll('[data-evo]').forEach(b => b.onclick = () => { evoTab = b.dataset.evo; renderEvo(); });
   if($('evoex')) $('evoex').onchange = e => { state.settings.evoEx = e.target.value; persist(); renderEvo(); };
@@ -2270,7 +2281,7 @@ async function runAI(id){
     if(!images.some(i => i.label.startsWith('ATUAL'))) throw new Error('Este check-in não tem fotos disponíveis neste aparelho nem na nuvem.');
     const A = analysis();
     const metrics = {
-      objetivo:'Hipertrofia natural, meta de 92 kg de peso corporal', data_checkin:ck.date,
+      objetivo:objectiveText(), data_checkin:ck.date,
       medidas:[...state.measurements].sort((a,b) => String(a.date).localeCompare(String(b.date))).slice(-10).map(m => ({data:m.date, peso:m.weight, cintura:m.waist, peito:m.chest, braco:m.arm, coxa:m.thigh, panturrilha:m.calf})),
       ritmo_peso_kg_semana: A.rate != null ? +A.rate.toFixed(2) : null,
       aderencia_4_semanas_pct: Math.round(A.adherence*100), semanas_na_ficha_atual: A.planWeeks,
@@ -2412,7 +2423,8 @@ function wireEvoExtra(){
 
 /* ---------- Patrulha: caminhada e corrida com GPS ---------- */
 const PATROL_KEY = 'forca92.patrol';
-const PTYPES = {walk:{label:'Caminhada', kcal:0.55, max:4}, run:{label:'Corrida', kcal:1.0, max:10}};
+const PTYPES = {walk:{label:'Caminhada', kcal:0.55, max:4}, run:{label:'Corrida', kcal:1.0, max:10}, ruck:{label:'Ruck', kcal:0.75, max:4}};
+const pIcon = t => ({walk:'🚶', run:'🏃', ruck:'🎒'})[t] || '🏃';
 let P = null, pWatch = null, pInt = null, pWake = null, pLastFix = null, pHiddenAt = 0, pLastSave = 0, ptype = 'run', pOpen = null, pMap = null;
 try { P = JSON.parse(localStorage.getItem(PATROL_KEY) || 'null'); } catch(e) { P = null; }
 
@@ -2653,7 +2665,7 @@ function finishPatrol(keep){
     const segs = P.segs.filter(s => s.length).map(s => simplify(s, 3).map(p => [+p[0].toFixed(5), +p[1].toFixed(5), Math.round((p[2]-t0)/1000)]));
     const mv = Math.round((end - t0 - P.pausedMs)/1000);
     act = {id:P.id, type:P.type, date:today(), startedAt:new Date(t0).toISOString(), finishedAt:new Date(end).toISOString(), updatedAt:new Date(end).toISOString(),
-      distM:Math.round(P.dist), movingSec:mv, elapsedSec:Math.round((end-t0)/1000), gainM:Math.round(P.gain), kcal:Math.round(PTYPES[P.type].kcal * curWeightKg() * P.dist/1000),
+      distM:Math.round(P.dist), movingSec:mv, elapsedSec:Math.round((end-t0)/1000), gainM:Math.round(P.gain), kcal:P.type === 'ruck' ? ruckKcal(curWeightKg(), ruckLoad(), P.dist, mv, 0) : Math.round(PTYPES[P.type].kcal * curWeightKg() * P.dist/1000), ...(P.type === 'ruck' ? {loadKg:ruckLoad()} : {}),
       splits:P.splits, gaps:P.gaps, gapSec:Math.round(P.gapSec), estM:Math.round(P.estM), segs,
       ...(P.iv ? {iv:{reps:P.iv.reps, dist:P.iv.dist, rest:P.iv.rest, times:P.iv.reps_}} : {})};
     state.activities.push(act); save();
@@ -2672,17 +2684,19 @@ function renderPatrol(){
   const sum = (l, f) => l.reduce((x,a) => x + (a[f]||0), 0);
   const runs = acts.filter(a => a.type === 'run' && a.distM >= 1000);
   const best = runs.length ? runs.reduce((b,a) => (a.movingSec/a.distM < b.movingSec/b.distM ? a : b)) : null;
-  let h = `<div class="pagehead"><div><small>CAMINHADA E CORRIDA · GPS</small><h2>Patrulha</h2></div><span class="badge">${fmtKm(sum(wk,'distM'))} km na semana</span></div>`;
+  let h = `<div class="pagehead"><div><small>CAMINHADA, CORRIDA E RUCK · GPS</small><h2>Patrulha</h2></div><span class="badge">${fmtKm(sum(wk,'distM'))} km na semana</span></div>`;
   if(P){
     h += `<div class="card" style="border-color:var(--y)"><div class="row"><div><h3>● Gravando ${PTYPES[P.type].label.toLowerCase()}</h3><small>${fmtKm(P.dist)} km · ${fmtClock(pMoving())}${P.paused?' · pausada':''}</small></div></div>
       <button class="btn-y pstart" id="pResume" style="margin-top:12px">Voltar à patrulha</button></div>`;
   } else {
     h += `<div class="card"><h3>Nova atividade</h3>
-      <div class="ptype">${Object.entries(PTYPES).map(([k,v]) => `<button data-ptype="${k}" class="${ptype===k?'on':''}">${k==='walk'?'🚶':'🏃'} ${v.label}</button>`).join('')}</div>
+      <div class="ptype">${Object.entries(PTYPES).map(([k,v]) => `<button data-ptype="${k}" class="${ptype===k?'on':''}">${pIcon(k)} ${v.label}</button>`).join('')}</div>
       <div class="seg" style="grid-template-columns:1fr 1fr;margin:0 0 10px"><button data-ivm="0" class="${state.settings.ivMode?'':'on'}">Livre</button><button data-ivm="1" class="${state.settings.ivMode?'on':''}">⚡ Tiros</button></div>
       ${state.settings.ivMode ? (() => { const c = ivCfg(); const sel = (k, L, u) => `<div><label>${{reps:'Tiros',dist:'Distância',rest:'Descanso'}[k]}</label><select data-iv="${k}">${L.map(v => `<option value="${v}" ${c[k]===v?'selected':''}>${v}${u}</option>`).join('')}</select></div>`;
         return `<div class="grid3" style="margin-bottom:10px">${sel('reps', IV_REPS, '×')}${sel('dist', IV_DIST, ' m')}${sel('rest', IV_REST, ' s')}</div><p class="muted" style="font-size:12.5px;margin:-2px 0 10px">Voz avisa início, fim de cada tiro e a contagem do descanso. Aqueça 5–10 min antes.</p>`; })() : ''}
-      <button class="btn-y pstart" id="pStart">▶ Iniciar ${state.settings.ivMode ? 'tiros' : 'patrulha'}</button>
+      ${ptype === 'ruck' ? `<label>Peso da mochila ou colete</label><select id="ruckLoad">${RUCK_LOADS.map(v => `<option value="${v}" ${ruckLoad()===v?'selected':''}>${v} kg${curWeightKg() ? ` · ${Math.round(v/curWeightKg()*100)}% do seu peso` : ''}</option>`).join('')}</select><p class="muted" style="font-size:12.5px;margin:6px 0 10px">Comece com cerca de 10% do seu peso. Aumente o peso <b>ou</b> a distância a cada semana, nunca os dois.</p>` : ''}
+      <button class="btn-y pstart" id="pStart">▶ Iniciar ${state.settings.ivMode ? 'tiros' : ptype === 'ruck' ? 'ruck' : 'patrulha'}</button>
+      <button class="btn-g w100" id="pTread" style="margin-top:8px">🏋 Registrar na esteira (academia)</button>
       <details class="how" style="margin-top:10px"><summary>Como não perder o trajeto</summary>
       <small>O iPhone só entrega GPS a apps da web com a <b>tela ligada</b>. O app mantém a tela acesa, preta e travada contra toques. Não aperte o botão lateral. Se a tela apagar, o trecho é ligado em linha reta e marcado como estimado. Use o app aberto (não troque de app durante a atividade).</small></details>
       <div class="grid2" style="margin-top:10px"><button class="btn-g btn-sm" id="pVoice">${state.settings.patrolVoice===false?'🔇 Voz: desligada':'🔊 Voz a cada km'}</button><button class="btn-g btn-sm" id="pAuto">${state.settings.patrolAutoLock===false?'🔓 Trava manual':'🔒 Trava sozinha'}</button></div></div>`;
@@ -2693,12 +2707,14 @@ function renderPatrol(){
   h += `<div class="grid2" style="margin-bottom:12px"><div class="stat"><small>Este mês</small><b>${fmtKm(sum(mon,'distM'))}<i> km</i></b><em class="muted">${mon.length} atividade${mon.length===1?'':'s'}</em></div>
     <div class="stat"><small>Melhor ritmo (corrida)</small><b>${best ? fmtPace(best.movingSec, best.distM) : '—'}<i> /km</i></b><em class="muted">${best ? br(best.date)+' · '+fmtKm(best.distM)+' km' : 'corra 1 km ou mais'}</em></div></div>`;
   h += acts.length ? acts.map(a => `<div class="card act" data-act="${esc(a.id)}"><div class="mini">${routeSvg(a.segs||[], 86, 70, 6)}</div>
-      <div><h3>${a.type==='walk'?'🚶':'🏃'} ${PTYPES[a.type]?.label||'Atividade'} · ${br(a.date)}</h3>
+      <div><h3>${pIcon(a.type)} ${PTYPES[a.type]?.label||'Atividade'}${a.loadKg ? ` · ${fmtKg(a.loadKg)} kg` : ''}${a.source === 'esteira' ? ' · esteira' : ''} · ${br(a.date)}</h3>
       <div class="kv"><span><b>${fmtKm(a.distM)}</b> km</span><span>⏱ <b>${fmtClock(a.movingSec)}</b></span><span><b>${fmtPace(a.movingSec, a.distM)}</b> /km</span></div></div></div>`).join('')
     : `<div class="card muted">Nenhuma caminhada ou corrida ainda. Escolha o tipo e toque em Iniciar.</div>`;
   const root = $('cardio'); root.innerHTML = h;
   root.querySelectorAll('[data-ptype]').forEach(b => b.onclick = () => { ptype = b.dataset.ptype; renderPatrol(); });
   if($('pStart')) $('pStart').onclick = () => startPatrol(ptype);
+  if($('pTread')) $('pTread').onclick = () => openTreadmill(ptype);
+  if($('ruckLoad')) $('ruckLoad').onchange = e => { state.settings.ruckLoad = +e.target.value; state.settingsAt = Date.now(); save(); renderPatrol(); };
   if($('pResume')) $('pResume').onclick = () => { openPatrol(); watchGps(); };
   if($('pVoice')) $('pVoice').onclick = () => { state.settings.patrolVoice = state.settings.patrolVoice === false; state.settingsAt = Date.now(); save(); renderPatrol(); };
   if($('pAuto')) $('pAuto').onclick = () => { state.settings.patrolAutoLock = state.settings.patrolAutoLock === false; state.settingsAt = Date.now(); save(); renderPatrol(); };
@@ -2727,9 +2743,9 @@ function loadLeaflet(){
 function openActivity(id){
   const a = state.activities.find(x => x.id === id); if(!a) return;
   const maxS = Math.max(...(a.splits||[1]));
-  openSheet(`<div class="row"><h3>${a.type==='walk'?'🚶':'🏃'} ${PTYPES[a.type]?.label||'Atividade'} · ${br(a.date)}</h3><small>${new Date(a.startedAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</small></div>
+  openSheet(`<div class="row"><h3>${pIcon(a.type)} ${PTYPES[a.type]?.label||'Atividade'}${a.loadKg ? ` · ${fmtKg(a.loadKg)} kg` : ''} · ${br(a.date)}</h3><small>${new Date(a.startedAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</small></div>
     ${(a.segs||[]).flat().length > 1 && navigator.onLine ? `<div class="mapsw" id="mapsw">${Object.entries(MAPSTYLES).map(([k,v]) => `<button data-ms="${k}" class="${mapStyle()===k?'on':''}">${v.label}</button>`).join('')}</div>` : ''}
-    <div class="pmap" id="pmap">${routeSvg(a.segs||[], 340, 300)}</div>
+    ${a.source === 'esteira' ? `<div class="note">🏋 Registrado na esteira${a.incline ? ` · inclinação ${a.incline}%` : ''}${a.loadKg ? ` · carga ${fmtKg(a.loadKg)} kg` : ''}</div>` : `<div class="pmap" id="pmap">${routeSvg(a.segs||[], 340, 300)}</div>`}
     <div class="grid2"><div class="stat"><small>Distância</small><b>${fmtKm(a.distM)}<i> km</i></b></div><div class="stat"><small>Tempo em movimento</small><b>${fmtClock(a.movingSec)}</b></div>
     <div class="stat"><small>Ritmo médio</small><b>${fmtPace(a.movingSec, a.distM)}<i> /km</i></b></div><div class="stat"><small>Gasto estimado</small><b>${a.kcal||0}<i> kcal</i></b>${a.gainM?`<em class="muted">↗ ${a.gainM} m de subida</em>`:''}</div></div>
     ${a.gaps ? `<p class="muted" style="margin:10px 0 0"><small>⚠ ${a.gaps} trecho${a.gaps>1?'s':''} sem GPS (${fmtClock(a.gapSec)}), ${fmtKm(a.estM||0)} km estimados em linha reta (tracejado).</small></p>` : ''}
@@ -2827,7 +2843,15 @@ function nutriAdherence(a, b){
 function dietAdvice(){
   const tr = weightTrend(), t = today(), ad = nutriAdherence(addDays(t, -6), t);
   if(!tr) return {kind:'info', txt:'Pese-se ao menos 2 vezes por semana (de manhã, em jejum) para o app calcular sua tendência.'};
-  const r = tr.pct;
+  const r = tr.pct, f = v => (v>=0?'+':'') + v.toFixed(2).replace('.', ',');
+  if((state.settings.objective || 'massa') === 'gordura'){
+    if(r > -0.5){
+      if(ad.k < 5) return {kind:'warn', txt:`Perdendo devagar (${f(r)}%/sem). Você bateu as calorias só ${ad.k} de 7 dias: primeiro bata a meta todo dia.`};
+      return {kind:'down', txt:`Perda lenta (${f(r)}%/sem) mesmo batendo a meta. Reduza 150 kcal por dia.`, adj:-150};
+    }
+    if(r < -1) return {kind:'up', txt:`Perdendo rápido demais (${f(r)}%/sem): risco de perder músculo. Suba 150 kcal por dia.`, adj:150};
+    return {kind:'ok', txt:`Ritmo ideal para secar (${f(r)}%/sem, meta de −0,5 a −1%). Mantenha a proteína alta e o treino pesado.`};
+  }
   if(r < 0.25){
     if(ad.k < 5) return {kind:'warn', txt:`Ganho lento (${r>=0?'+':''}${r.toFixed(2).replace('.', ',')}%/sem). Você bateu as calorias só ${ad.k} de 7 dias: primeiro bata a meta todo dia.`};
     return {kind:'up', txt:`Ganho lento (${r>=0?'+':''}${r.toFixed(2).replace('.', ',')}%/sem) mesmo batendo a meta. Suba 150 kcal por dia.`, adj:150};
@@ -2884,7 +2908,9 @@ function medals(){
     ['🥾','Patrulheiro','10 km de patrulha', Math.floor(km), 10, ' km'],
     ['🗺','Cem quilômetros','100 km de patrulha', Math.floor(km), 100, ' km'],
     ['📸','Disciplina visual','4 check-ins de fotos', state.checkins.length, 4],
-    ['🎯','Meta 92','Chegar aos 92 kg', W ? Math.round(W*10)/10 : 0, 92, ' kg']
+    ['🎯',`Meta ${goalW()} kg`,`Chegar aos ${goalW()} kg`, W ? Math.round(Math.min(W, goalW())/Math.max(W, goalW())*100) : 0, 100, '%'],
+    ['🎒','Marcha de combate','Ruck de 10 km com 10 kg ou mais', Math.floor(Math.max(0, ...state.activities.filter(a => a.type === 'ruck' && (a.loadKg||0) >= 10).map(a => a.distM||0))/1000), 10, ' km'],
+    ['🪖','Aprovado no TAF','Passar em todas as provas do TAF simulado', (() => { const t = lastTaf(); return t ? tafEval(t).passed : 0; })(), TAF_EVENTS.length]
   ];
   return L.map(([ic, name, desc, have, need, unit='']) => ({ic, name, desc, have, need, unit, ok:have >= need}));
 }
@@ -2975,10 +3001,10 @@ function renderDietaTab(){
   const ws = weightsSorted().slice(-60);
   // média móvel de 7 dias por semana para o gráfico
   const weeks = []; if(ws.length){ for(let w = mondayOf(String(ws[0].date)); w <= mondayOf(t); w = addDays(w, 7)){ const a = avgWeight(addDays(w, 6)); if(a) weeks.push({label:brShort(w), y:Math.round(a.avg*10)/10}); } }
-  let h = `<div class="card"><div class="row"><h3>Peso de hoje</h3><span class="badge">${tr ? `média 7 dias ${fmtKg(tr.cur)} kg` : 'tendência após 2 semanas'}</span></div>
+  let h = goalCard() + `<div class="card"><div class="row"><h3>Peso de hoje</h3><span class="badge">${tr ? `média 7 dias ${fmtKg(tr.cur)} kg` : 'tendência após 2 semanas'}</span></div>
     <div class="wrow"><input id="wToday" inputmode="decimal" placeholder="${todayW ? fmtKg(todayW.weight) : (bodyWeight() ? fmtKg(bodyWeight()) : 'kg')}" value="${todayW ? esc(fmtKg(todayW.weight)) : ''}" aria-label="Peso de hoje em kg"><button class="btn-y" id="wSave">Salvar</button></div>
     <p class="muted" style="font-size:12.5px;margin:8px 0 0">Pese-se de manhã, em jejum, depois do banheiro. O peso do dia oscila; vale a <b>média da semana</b>.</p>
-    ${weeks.length >= 2 ? `<h3 style="margin-top:12px;font-size:15px">Média semanal</h3>${lineChart(weeks.slice(-12), {unit:' kg', goal:92})}` : ''}</div>
+    ${weeks.length >= 2 ? `<h3 style="margin-top:12px;font-size:15px">Média semanal</h3>${lineChart(weeks.slice(-12), {unit:' kg', goal:goalW()})}` : ''}</div>
   <div class="card"><div class="row"><h3>Metas de hoje</h3><small class="muted">${fmtKg(T.W)} kg</small></div>
     <div class="grid3" style="margin:10px 0">
       <div class="stat"><small>Proteína</small><b>${T.prot}<i> g</i></b><em class="muted">2 g por kg</em></div>
@@ -3229,7 +3255,7 @@ function donut(bf, lean, bone){
 function scanGoals(s, k){
   const prof = state.settings.profile || 'extremo', bulk = ['extremo','especiais','resistencia'].includes(prof);
   const G = [], c = s.circ||{};
-  if(k.W) G.push(['Peso', k.W, bulk ? (k.W < 92 ? Math.min(92, k.W + 3) : k.W) : k.W, 'kg']);
+  if(k.W) G.push(['Peso', k.W, (state.settings.objective || 'massa') === 'gordura' ? Math.max(goalW(), k.W - 3) : bulk ? (k.W < goalW() ? Math.min(goalW(), k.W + 3) : k.W) : k.W, 'kg']);
   if(k.bf) G.push(['% Gordura', k.bf.v, bulk ? k.bf.v : Math.max(8, k.bf.v - 3), '%', true]);
   if(k.leanKg) G.push(['Massa magra', k.leanKg, k.leanKg + (bulk ? 1.5 : 0.5), 'kg']);
   if(num(c.waist)) G.push(['Cintura', num(c.waist), num(c.waist) + (bulk ? 0 : -3), 'cm', true]);
@@ -3330,6 +3356,202 @@ function wireScan(){
 
 document.addEventListener('click', e => { const b = e.target.closest('[data-dsex]'); if(!b) return; e.preventDefault(); state.settings.demoSex = b.dataset.dsex; state.settingsAt = Date.now(); save(); b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); b.closest('.demo-head').nextElementSibling.querySelectorAll('.demo-cell').forEach(c => c.classList.toggle('dim', c.dataset.sx !== b.dataset.dsex)); });
 document.addEventListener('click', e => { if(!e.target.closest('#abcdUp')) return; if(migrateAbcdV2(true)){ save(); render(); window.scrollTo({top:0}); toast('Ficha ABCD v2.1 aplicada.', 3500); } else toast('Não foi possível aplicar: a ficha atual não é o ABCD.', 4000); });
+/* =====================================================================
+   V9.15 · Objetivo e meta de peso configuráveis + TAF + Ruck (academia)
+   ===================================================================== */
+function goalW(){ const g = num(state.settings.goalWeight); return g > 30 ? Math.round(g*10)/10 : 92; }
+function objectiveText(){
+  const o = state.settings.objective || 'massa';
+  return (o === 'gordura' ? 'Perder gordura mantendo o músculo (físico atlético militar)' : 'Hipertrofia natural (ganhar massa muscular)') + `, meta de ${fmtKg(goalW())} kg de peso corporal`;
+}
+// pedido do Diego (10/12/2026): objetivo perder gordura, meta inicial ~85 kg (ajustar após o BodyScan). Aplica uma única vez.
+if(!state.settings.goalSetV){
+  Object.assign(state.settings, {goalSetV:1, objective:'gordura', goalWeight:85, kcalAdj:-450});
+  state.settings.taf ||= {on:true};
+  // carimbo fixo: todos os aparelhos aplicam a mesma mudança e qualquer ajuste posterior seu vence
+  state.settingsAt = Math.max(stamp(state.settingsAt) || 0, Date.parse('2026-12-10T20:00:00Z')); save();
+}
+// ---------- Ruck ----------
+const RUCK_LOADS = [5, 7, 9, 10, 12, 14, 15, 18, 20, 23, 25, 30];
+function ruckLoad(){ const v = num(state.settings.ruckLoad); if(v) return v; const W = curWeightKg() || 85; return RUCK_LOADS.reduce((b, x) => Math.abs(x - W*0.1) < Math.abs(b - W*0.1) ? x : b, 10); }
+// equação de Pandolf (gasto ao marchar com carga): watts → kcal
+function ruckKcal(W, L, distM, sec, grade){
+  W = W || 85; L = L || 0; if(!sec || !distM) return 0;
+  const V = distM / sec, G = grade || 0;
+  const M = 1.5*W + 2.0*(W + L)*Math.pow(L/W, 2) + 1.0*(W + L)*(1.5*V*V + 0.35*V*G);
+  return Math.round(M * sec / 4184);
+}
+function openTreadmill(type){
+  type = PTYPES[type] ? type : 'ruck';
+  const opt = (k) => `<option value="${k}" ${k===type?'selected':''}>${pIcon(k)} ${PTYPES[k].label}</option>`;
+  openSheet(`<h3>🏋 Registrar na esteira</h3><p class="muted" style="font-size:13px;margin:4px 0 6px">Ao terminar, digite o que a esteira marcou.</p>
+    <label>Atividade</label><select id="tdType">${Object.keys(PTYPES).map(opt).join('')}</select>
+    <div class="grid2"><div><label>Tempo (min)</label><input id="tdMin" inputmode="decimal" placeholder="ex.: 40"></div><div><label>Distância (km)</label><input id="tdKm" inputmode="decimal" placeholder="ex.: 4,2"></div>
+    <div><label>Inclinação (%)</label><input id="tdInc" inputmode="decimal" placeholder="ex.: 6"></div><div id="tdLoadBox"><label>Carga (kg)</label><input id="tdLoad" inputmode="decimal" value="${fmtKg(ruckLoad())}"></div></div>
+    <label>Data</label><input id="tdDate" type="date" value="${today()}">
+    <p class="muted" style="font-size:12px;margin:8px 0 0" id="tdHint"></p>
+    <button class="btn-y w100" id="tdSave" style="margin-top:12px">Salvar</button>`);
+  const upd = () => { const t = $('tdType').value; $('tdLoadBox').style.visibility = t === 'ruck' ? 'visible' : 'hidden';
+    $('tdHint').textContent = t === 'ruck' ? 'Ruck na esteira: 5,5–6,5 km/h com 5–10% de inclinação, mochila ou colete bem preso nas costas.' : t === 'run' ? 'Corrida na esteira: use 1% de inclinação para imitar a rua.' : ''; };
+  $('tdType').onchange = upd; upd();
+  $('tdSave').onclick = () => {
+    const t = $('tdType').value, min = num($('tdMin').value), km = num($('tdKm').value), inc = num($('tdInc').value) || 0, L = t === 'ruck' ? num($('tdLoad').value) : 0;
+    if(!(min > 0 && min < 600)) return toast('Informe o tempo em minutos.');
+    if(!(km > 0 && km < 100)) return toast('Informe a distância em km.');
+    const sec = Math.round(min*60), distM = Math.round(km*1000), date = $('tdDate').value || today(), now = new Date().toISOString();
+    const W = curWeightKg() || 85;
+    const kcal = t === 'ruck' ? ruckKcal(W, L, distM, sec, inc) : Math.round(PTYPES[t].kcal * W * km * (1 + inc*0.06));
+    state.activities.push({id:uuid(), type:t, source:'esteira', date, startedAt:date + 'T' + now.slice(11), finishedAt:now, updatedAt:now, distM, movingSec:sec, elapsedSec:sec, gainM:Math.round(distM*inc/100), kcal, incline:inc, ...(t === 'ruck' ? {loadKg:L} : {}), splits:[], gaps:0, segs:[]});
+    if(t === 'ruck' && L){ state.settings.ruckLoad = L; state.settingsAt = Date.now(); }
+    save(); closeSheet(); render(); toast(`${PTYPES[t].label} registrado: ${fmtKm(distM)} km · ${kcal} kcal.`, 3500);
+  };
+}
+// ---------- TAF ----------
+const TAF_EVENTS = [
+  {k:'corrida', n:'Corrida 12 min', u:'m', hi:true, tool:'input', how:'Esteira com 1% de inclinação: corra 12 minutos no seu máximo e digite a distância em metros.'},
+  {k:'barra', n:'Barra fixa', u:'rep', hi:true, tool:'count', how:'Pegada pronada, sai com braços estendidos, queixo passa da barra. Sem balanço.'},
+  {k:'flexao', n:'Flexão de braço', u:'rep', hi:true, tool:'count', sec:60, how:'Corpo reto, peito quase encosta no chão, braços estendem por completo. 1 minuto.'},
+  {k:'abdominal', n:'Abdominal 1 min', u:'rep', hi:true, tool:'count', sec:60, how:'Abdominal do seu edital (remador ou supra). 1 minuto.'},
+  {k:'shuttle', n:'Shuttle run', u:'s', hi:false, tool:'watch', how:'Corredor de 10 m com 2 marcas: vai, toca, volta, toca (4 × 10 m). Tempo em segundos.'}
+];
+const TAF_REF = {M:{corrida:2400, barra:6, flexao:30, abdominal:40, shuttle:10.5}, F:{corrida:2000, barra:3, flexao:20, abdominal:35, shuttle:12}};
+function tafCfg(){
+  const c = state.settings.taf || {}, sex = c.sex || 'M';
+  return {on:c.on !== false, name:c.name || 'Personalizado', sex, age:c.age || '', exam:c.exam || '', metas:{...TAF_REF[sex], ...(c.metas || {})}};
+}
+function lastTaf(){ return [...(state.tafTests||[])].sort((a,b) => String(b.date).localeCompare(String(a.date)))[0] || null; }
+const tafFmt = (e, v) => v == null || v === '' ? '—' : e.u === 's' ? String(num(v).toFixed(1)).replace('.', ',') + ' s' : e.u === 'm' ? Math.round(num(v)) + ' m' : Math.round(num(v)) + '';
+function tafEval(t){
+  const M = tafCfg().metas;
+  const items = TAF_EVENTS.map(e => { const v = t?.r?.[e.k]; const has = v != null && v !== '' && num(v) > 0; const m = num(M[e.k]);
+    const ratio = !has || !m ? 0 : e.hi ? num(v)/m : m/num(v); return {e, v, has, meta:m, ratio, ok:has && ratio >= 1}; });
+  const done = items.filter(i => i.has);
+  return {items, passed:items.filter(i => i.ok).length, weakest:done.length ? done.reduce((a,b) => b.ratio < a.ratio ? b : a) : null};
+}
+const tafWeak = () => { const t = lastTaf(); const w = t ? tafEval(t).weakest : null; return w && w.ratio < 1.1 ? w.e.k : null; };
+function nextTafDays(){ const t = lastTaf(); if(!t) return 0; return Math.max(0, 28 - Math.round((Date.parse(today()) - Date.parse(t.date))/864e5)); }
+
+// ferramenta: contador / cronômetro em tela cheia (não fecha a ficha aberta por baixo)
+function openTool(kind, title, sec, onUse){
+  let o = $('tafTool'); if(o) o.remove(); o = document.createElement('div'); o.id = 'tafTool'; o.className = 'tafTool'; document.body.appendChild(o);
+  let n = 0, left = sec || 0, timer = null, t0 = 0, el = 0;
+  const close = () => { clearInterval(timer); o.remove(); };
+  const draw = () => {
+    const main = kind === 'watch' ? (el/1000).toFixed(1).replace('.', ',') : String(n);
+    o.innerHTML = `<div class="tt-top"><b>${esc(title)}</b><button class="btn-g btn-sm" id="ttX">Fechar</button></div>
+      ${kind === 'count' && sec ? `<div class="tt-clock ${timer?'run':''}">${Math.floor(left/60)}:${pad(left%60)}</div>` : ''}
+      <button class="tt-big" id="ttTap">${main}<small>${kind === 'watch' ? 'segundos' : 'toque para contar'}</small></button>
+      <div class="grid2" style="margin-top:12px">${kind === 'watch'
+        ? `<button class="btn-g" id="ttReset">Zerar</button><button class="btn-y" id="ttGo">${timer ? '■ Parar' : '▶ Iniciar'}</button>`
+        : `<button class="btn-g" id="ttMinus">−1</button>${sec ? `<button class="btn-y" id="ttGo">${timer ? '■ Parar' : `▶ Iniciar ${sec} s`}</button>` : `<button class="btn-g" id="ttZero">Zerar</button>`}`}</div>
+      ${onUse ? `<button class="btn-y w100" id="ttUse" style="margin-top:10px">Usar resultado</button>` : ''}`;
+    $('ttX').onclick = close;
+    $('ttTap').onclick = () => { if(kind === 'watch'){ $('ttGo').click(); return; } if(sec && !timer && left === sec) return toast('Toque em Iniciar primeiro.'); if(sec && !timer) return; n++; try{ navigator.vibrate?.(15); }catch(e){} draw(); };
+    if($('ttMinus')) $('ttMinus').onclick = () => { n = Math.max(0, n-1); draw(); };
+    if($('ttZero')) $('ttZero').onclick = () => { n = 0; draw(); };
+    if($('ttReset')) $('ttReset').onclick = () => { clearInterval(timer); timer = null; el = 0; draw(); };
+    if($('ttGo')) $('ttGo').onclick = () => {
+      if(timer){ clearInterval(timer); timer = null; draw(); return; }
+      if(kind === 'watch'){ t0 = Date.now() - el; timer = setInterval(() => { el = Date.now() - t0; const b = $('ttTap'); if(b) b.firstChild.nodeValue = (el/1000).toFixed(1).replace('.', ','); }, 100); draw(); return; }
+      n = 0; left = sec; speak('Valendo!');
+      timer = setInterval(() => { left--; if(left === 15) speak('Quinze segundos'); if(left <= 3 && left > 0) speak(String(left));
+        if(left <= 0){ clearInterval(timer); timer = null; left = 0; speak('Tempo! ' + n + ' repetições'); try{ navigator.vibrate?.([200,100,200]); }catch(e){} }
+        draw(); }, 1000);
+      draw();
+    };
+    if($('ttUse')) $('ttUse').onclick = () => { onUse(kind === 'watch' ? Math.round(el/100)/10 : n); close(); };
+  };
+  draw();
+}
+function openTafSim(){
+  const c = tafCfg(), last = lastTaf();
+  openSheet(`<h3>🪖 TAF simulado</h3><p class="muted" style="font-size:13px;margin:4px 0 8px">Faça as provas na ordem, com 3–5 min de descanso entre elas. Use o contador e o cronômetro do app.</p>
+    ${TAF_EVENTS.map(e => `<div class="tafrow"><div><b>${e.n}</b><small>${esc(e.how)}</small><small>Meta: <b>${tafFmt(e, c.metas[e.k])}</b>${last?.r?.[e.k] ? ` · último: ${tafFmt(e, last.r[e.k])}` : ''}</small></div>
+      <div class="tafin"><input data-tv="${e.k}" inputmode="decimal" placeholder="${e.u === 'm' ? 'metros' : e.u === 's' ? 'seg' : 'reps'}">${e.tool !== 'input' ? `<button class="btn-g btn-sm" data-tt="${e.k}">${e.tool === 'watch' ? '⏱' : '🔢'}</button>` : ''}</div></div>`).join('')}
+    <label>Data</label><input id="tsDate" type="date" value="${today()}">
+    <button class="btn-y w100" id="tsSave" style="margin-top:12px">Salvar e ver resultado</button>`);
+  $('sheet').querySelectorAll('[data-tt]').forEach(b => b.onclick = () => { const e = TAF_EVENTS.find(x => x.k === b.dataset.tt);
+    openTool(e.tool === 'watch' ? 'watch' : 'count', e.n, e.sec || 0, v => { const inp = $('sheet').querySelector(`[data-tv="${e.k}"]`); if(inp) inp.value = String(v).replace('.', ','); }); });
+  $('tsSave').onclick = () => {
+    const r = {}; $('sheet').querySelectorAll('[data-tv]').forEach(i => { const v = num(i.value); if(v > 0) r[i.dataset.tv] = v; });
+    if(!Object.keys(r).length) return toast('Preencha ao menos uma prova.');
+    const now = new Date().toISOString(), t = {id:uuid(), date:$('tsDate').value || today(), createdAt:now, updatedAt:now, r};
+    state.tafTests.push(t); save(); closeSheet(); evoTab = 'taf'; tab = 'evo'; render(); window.scrollTo({top:0});
+    const ev = tafEval(t); toast(ev.passed === TAF_EVENTS.length ? '🪖 Aprovado em todas as provas!' : `Aprovado em ${ev.passed} de ${TAF_EVENTS.length} provas.`, 4000);
+  };
+}
+function renderTafTab(){
+  const c = tafCfg(), tests = [...(state.tafTests||[])].sort((a,b) => String(a.date).localeCompare(String(b.date))), last = tests.at(-1), ev = last ? tafEval(last) : null;
+  const dleft = c.exam ? Math.round((Date.parse(c.exam) - Date.parse(today()))/864e5) : null, nd = nextTafDays();
+  let h = `<div class="card"><div class="row"><div><small class="eyebrow" style="color:var(--y);letter-spacing:2px;font-size:11px">TAF + RUCK · ACADEMIA</small><h3 style="font-size:19px">${esc(c.name)}</h3></div>
+    ${dleft != null ? `<span class="badge">${dleft >= 0 ? `faltam ${dleft} dias` : 'prova passou'}</span>` : ''}</div>
+    <p class="muted" style="font-size:13px;margin:6px 0 10px">Os blocos táticos aparecem no fim de cada treino do ABCD: D1 barra, D2 esteira, D3 flexão e abdominal, D4 ruck. TAF simulado a cada 4 semanas.</p>
+    <button class="btn-y w100" id="tafSim">${last ? (nd ? `Fazer TAF simulado (próximo em ${nd} dia${nd===1?'':'s'})` : 'Fazer TAF simulado · está na hora') : 'Fazer meu 1º TAF simulado'}</button></div>`;
+  if(ev){
+    h += `<div class="card"><div class="row"><h3>Último resultado · ${br(last.date)}</h3><span class="badge ${ev.passed === TAF_EVENTS.length ? 'solid' : ''}">${ev.passed}/${TAF_EVENTS.length} aprovado</span></div>
+      ${ev.items.map(i => `<div class="tafres"><div class="row"><span>${i.ok ? '✅' : i.has ? '❌' : '·'} ${i.e.n}</span><b>${tafFmt(i.e, i.v)} <small class="muted">/ ${tafFmt(i.e, i.meta)}</small></b></div>
+        <div class="goalbar"><i style="width:${Math.min(100, Math.round(i.ratio*100))}%;${i.ok ? '' : 'background:#ff8a3d'}"></i></div></div>`).join('')}
+      ${ev.weakest && !ev.weakest.ok ? `<div class="note" style="margin-top:10px">🎯 Prova mais fraca: <b>${ev.weakest.e.n}</b> (${Math.round(ev.weakest.ratio*100)}% da meta). O bloco tático dela ganha volume extra até o próximo simulado.</div>` : ''}</div>`;
+    if(tests.length >= 2) h += `<div class="card"><h3>Evolução por prova</h3>${TAF_EVENTS.map(e => { const pts = tests.filter(t => t.r?.[e.k]).map(t => ({label:brShort(t.date), y:num(t.r[e.k])}));
+      return pts.length >= 2 ? `<h3 style="font-size:14px;margin:12px 0 4px">${e.n}</h3>${lineChart(pts, {unit:e.u === 'rep' ? '' : ' '+e.u, goal:num(c.metas[e.k])})}` : ''; }).join('')}</div>`;
+    h += `<div class="card"><h3>Histórico</h3><table class="t"><tr><th>Data</th>${TAF_EVENTS.map(e => `<th>${e.n.split(' ')[0]}</th>`).join('')}<th></th></tr>${[...tests].reverse().map(t => `<tr><td>${br(t.date)}</td>${TAF_EVENTS.map(e => `<td>${tafFmt(e, t.r?.[e.k])}</td>`).join('')}<td><button class="btn-sm" data-tdel="${esc(t.id)}" style="background:none;color:var(--mut)">✕</button></td></tr>`).join('')}</table></div>`;
+  }
+  h += `<div class="card"><h3>Meu concurso</h3>
+    <label>Nome (ex.: PM-SP, PF, ESA ou Personalizado)</label><input id="tfName" value="${esc(c.name)}">
+    <div class="grid2"><div><label>Sexo (índices)</label><select id="tfSex"><option value="M" ${c.sex==='M'?'selected':''}>Masculino</option><option value="F" ${c.sex==='F'?'selected':''}>Feminino</option></select></div><div><label>Data da prova</label><input id="tfExam" type="date" value="${esc(c.exam)}"></div></div>
+    <h3 style="font-size:14px;margin:14px 0 2px">Metas de aprovação</h3><p class="muted" style="font-size:12px;margin:0 0 6px">Valores de referência. Troque pelos índices do <b>seu edital</b>, para o seu sexo e idade.</p>
+    <div class="grid2">${TAF_EVENTS.map(e => `<div><label>${e.n} (${e.u === 'rep' ? 'reps' : e.u})</label><input data-tm="${e.k}" inputmode="decimal" value="${String(c.metas[e.k]).replace('.', ',')}"></div>`).join('')}</div>
+    <label class="gchk" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="tfOn" ${c.on ? 'checked' : ''} style="width:20px;height:20px"> Mostrar os blocos táticos no fim dos treinos</label>
+    <button class="btn-y w100" id="tfSave" style="margin-top:12px">Salvar</button></div>`;
+  return h;
+}
+function wireTaf(){
+  if($('tafSim')) $('tafSim').onclick = openTafSim;
+  document.querySelectorAll('[data-tdel]').forEach(b => b.onclick = () => { if(!confirm('Excluir este TAF simulado?')) return; const id = b.dataset.tdel; state.tafTests = state.tafTests.filter(t => t.id !== id); state.deleted.tafTests[id] = Date.now(); save(); renderEvo(); });
+  if($('tfSave')) $('tfSave').onclick = () => {
+    const metas = {}; document.querySelectorAll('[data-tm]').forEach(i => { const v = num(i.value); if(v > 0) metas[i.dataset.tm] = v; });
+    state.settings.taf = {on:$('tfOn').checked, name:$('tfName').value.trim() || 'Personalizado', sex:$('tfSex').value, exam:$('tfExam').value, metas};
+    state.settingsAt = Date.now(); save(); renderEvo(); toast('Concurso salvo.');
+  };
+}
+// ---------- bloco tático no fim de cada treino ----------
+const TAC_BLOCKS = {
+  A:{t:'Barra', ev:'barra', base:'5 séries de barra até quase falhar, 2 min de descanso. Não chega a 5 reps? Use o gráviton ou faça negativas (desça em 4 s).', extra:'+2 séries', tools:[['count','barra','Contador de barra',0]]},
+  C:{t:'Esteira · tiros', ev:'corrida', base:'Aqueça 5 min. 6 tiros de 400 m rápidos com 1 min caminhando entre eles, inclinação 1%.', extra:'8 tiros em vez de 6', tools:[['tread','run','Registrar na esteira']]},
+  B:{t:'Flexão + abdominal', ev:['flexao','abdominal'], base:'3 rodadas: 1 min de flexão + 1 min de abdominal, 1 min de descanso. Igual à prova.', extra:'4 rodadas', tools:[['count','flexao','Flexão 1 min',60],['count','abdominal','Abdominal 1 min',60]]},
+  D:{t:'Ruck na esteira', ev:null, base:'30–45 min com mochila ou colete (~10% do seu peso), 5,5–6,5 km/h e 5–10% de inclinação. A cada semana aumente o peso ou o tempo, nunca os dois.', extra:'', tools:[['tread','ruck','Registrar ruck']]}
+};
+function tacticalCard(d){
+  const c = tafCfg(); if(!c.on) return '';
+  const L = (state.plans[d]?.name || '').trim().charAt(0).toUpperCase(), B = TAC_BLOCKS[L]; if(!B) return '';
+  const w = tafWeak(), pri = B.ev && (Array.isArray(B.ev) ? B.ev.includes(w) : B.ev === w), nd = nextTafDays();
+  return `<div class="card tac"><div class="row"><div><small class="eyebrow" style="color:var(--y);letter-spacing:2px;font-size:11px">BLOCO TÁTICO · 15–20 MIN</small><h3>${B.t}</h3></div>${pri ? '<span class="badge solid">PRIORIDADE</span>' : ''}</div>
+    <p style="font-size:14px;line-height:1.5;margin:6px 0 ${pri ? 4 : 10}px">${B.base}</p>${pri ? `<p style="font-size:13px;color:var(--y);margin:0 0 10px">Sua prova mais fraca no último TAF: faça <b>${B.extra}</b>.</p>` : ''}
+    <div class="grid2">${B.tools.map(([k, a, lbl, sec]) => `<button class="btn-g btn-sm" data-tac="${k}" data-tacv="${a}" data-tacs="${sec||0}">${k === 'count' ? '🔢' : '🏋'} ${lbl}</button>`).join('')}</div>
+    <p class="muted" style="font-size:12px;margin:10px 0 0">${lastTaf() ? (nd ? `Próximo TAF simulado em ${nd} dia${nd===1?'':'s'}.` : '<b style="color:var(--y)">Está na hora do TAF simulado</b> (Evolução › TAF).') : 'Faça seu 1º TAF simulado em Evolução › TAF para o app saber sua prova mais fraca.'}</p></div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-tac]'); if(!b) return;
+  if(b.dataset.tac === 'tread') return openTreadmill(b.dataset.tacv);
+  const ev = TAF_EVENTS.find(x => x.k === b.dataset.tacv); openTool('count', ev ? ev.n : 'Contador', +b.dataset.tacs || 0, null);
+});
+// ---------- objetivo e meta (aba Dieta) ----------
+function goalCard(){
+  const o = state.settings.objective || 'massa';
+  return `<div class="card"><div class="row"><h3>Objetivo</h3><span class="badge">meta ${fmtKg(goalW())} kg</span></div>
+    <div class="seg" style="grid-template-columns:1fr 1fr;margin:8px 0"><button data-obj="gordura" class="${o==='gordura'?'on':''}">Perder gordura</button><button data-obj="massa" class="${o==='massa'?'on':''}">Ganhar massa</button></div>
+    <div class="wrow"><input id="goalIn" inputmode="decimal" value="${fmtKg(goalW())}"><button class="btn-y btn-sm" id="goalSave">Salvar meta</button></div>
+    <p class="muted" style="font-size:12px;margin:8px 0 0">${o === 'gordura' ? 'Secando: perder 0,5–1% do peso por semana, proteína alta e treino pesado para manter o músculo.' : 'Ganho limpo: subir 0,25–0,5% do peso por semana.'} Depois do BodyScan, ajuste a meta.</p></div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-obj]');
+  if(b){ const o = b.dataset.obj; if(o === (state.settings.objective || 'massa')) return;
+    state.settings.objective = o; state.settings.kcalAdj = o === 'gordura' ? -450 : 300; state.settingsAt = Date.now(); save(); renderEvo();
+    toast(o === 'gordura' ? 'Objetivo: perder gordura. Calorias ajustadas (−450 kcal).' : 'Objetivo: ganhar massa. Calorias ajustadas (+300 kcal).', 4000); return; }
+  if(e.target.closest('#goalSave')){ const v = num($('goalIn').value); if(!(v > 40 && v < 200)) return toast('Meta inválida.');
+    state.settings.goalWeight = Math.round(v*10)/10; state.settingsAt = Date.now(); save(); renderEvo(); toast('Meta salva.'); }
+});
+
 /* ---------- navegação ---------- */
 function render(){
   for(const t of ['train','history','library','cardio','evo','cloud']) $(t).classList.toggle('hidden', t !== tab);
