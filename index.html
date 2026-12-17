@@ -508,6 +508,15 @@ body.in-patrol .timer{display:none!important}
 .tafrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.tafrow>div:first-child{flex:1}.tafrow small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
 .tafin{display:flex;gap:6px;align-items:center}.tafin input{width:84px}.tafres{margin:10px 0}.tafres .row span{font-size:14px}
 .card.tac{border-color:#3b3412;background:linear-gradient(180deg,#17150b,#111518)}
+.bpnote{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#14202a;border:1px solid #23435a;color:#b8d7ef;font-size:12.5px;line-height:1.4;text-align:left}
+.opsitems{display:grid;gap:6px;margin:8px 0 0}.opsit{display:grid;grid-template-columns:1fr auto;gap:2px 8px;text-align:left;background:#12171c;border:1px solid var(--line2);padding:10px 12px;border-radius:12px}
+.opsit b{font-size:14px}.opsit span{color:var(--y);font-weight:700;font-size:13px;text-align:right}.opsit i{grid-column:1/-1;font-style:normal;color:var(--mut);font-size:12px}
+.or-meta{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;margin-bottom:10px}.or-meta b{color:#fff}
+.or-st{flex:1;overflow-y:auto;text-align:center;padding:10px 0}.or-st small{color:var(--y);font-family:var(--head);letter-spacing:1px;font-size:20px}.or-st h2{font-size:30px;margin:6px 0 12px}
+.or-how{text-align:left;margin-top:10px}.or-rest{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}.or-rest small{color:var(--mut);letter-spacing:2px}.or-rest b{font-family:var(--head);font-size:110px;color:var(--y);line-height:1}
+.opscirc{background:#12171c;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:13.5px}.opscirc ol{margin:6px 0 0;padding-left:20px}.opscirc li{margin:3px 0}
+.linkb{background:none;border:0;padding:0;color:var(--txt);font-weight:600;text-decoration:underline;text-decoration-color:#555;font-size:13.5px}
+.opsprog{display:block;width:100%;text-align:left;background:#12171c;border:1.5px solid var(--line2);border-radius:12px;padding:10px 12px;margin-top:8px}.opsprog small{display:block;color:var(--mut);font-weight:500;font-size:12.5px}.opsprog.on{border-color:var(--y);background:#1d1a0c}
 </style>
 </head>
 <body>
@@ -549,7 +558,7 @@ body.in-patrol .timer{display:none!important}
   <button data-tab="train" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Treino</button>
   <button data-tab="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Histórico</button>
   <button data-tab="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h6v14H4zM14 5h6v14h-6z"/><path d="M7 9h0M17 9h0"/></svg>Exercícios</button>
-  <button data-tab="cardio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/></svg>Patrulha</button>
+  <button data-tab="cardio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/></svg>Operações</button>
   <button data-tab="evo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 16l5-5 4 3 6-7"/></svg>Evolução</button>
   <button data-tab="cloud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9.5 4.25 4.25 0 0 0 7 18z"/></svg>Nuvem</button>
 </nav>
@@ -588,7 +597,7 @@ body.in-patrol .timer{display:none!important}
    FORÇA 92 — V8
    Compatível com os dados da V5–V7 (mesma chave local e mesma tabela).
    ===================================================================== */
-const APP_VERSION = '9.15';
+const APP_VERSION = '9.16';
 const KEY = 'forca92.v5';           // mesma chave das versões anteriores: dados preservados
 const CLOUD_KEY = 'forca92.cloud';
 const PENDING_KEY = 'forca92.photoPending';
@@ -877,6 +886,7 @@ function renderTrain(){
   let h = `<div class="hero92"><img src="${heroFor(day)}" alt=""><div class="hero92-txt"><small>MISSÃO DE HOJE · D${day+1}</small><b>${esc(plan.name)}</b><span>${plan.ex.length} exercícios · ${d.startedAt ? 'em andamento' : '~60 min'}</span></div></div>
   <div class="pagehead"><div><small>DISCIPLINA · FOCO · EVOLUÇÃO</small><h2>Seu treino</h2></div><span class="badge">D${day+1} / D${state.plans.length}</span></div>
   <div class="days" style="grid-template-columns:repeat(${state.plans.length},minmax(0,1fr))">${state.plans.map((p,i) => `<button class="day ${i===day?'sel':''} ${i===state.nextDay?'next':''}" data-day="${i}"><b>D${i+1}</b><span>${esc(p.short||DAY_SHORT[i]||p.name)}</span></button>`).join('')}</div>`;
+  h += opsTodayCard();
   if(isAbcdLike() && !abcdV21()) h += `<div class="note" style="border-color:var(--y)"><b>Nova ficha ABCD v2.1 disponível</b><br><span style="font-size:13px">Mais ombro, trapézio, bíceps e panturrilha, com máquinas e polias. A ficha atual fica guardada no histórico.</span><button class="btn-y w100" id="abcdUp" style="margin-top:10px">Atualizar minha ficha agora</button></div>`;
   if(state.activeBlock){
     const b = state.activeBlock, w = blockWeek(), P = PROGRAMS[b.key];
@@ -1238,7 +1248,7 @@ function renderMission(){
   }
   const isBase = M.i === 0 && state.activeBlock?.key === 'abcd';
   h += `<div class="m-body" id="mBody">
-    <div class="m-head"><small>EXERCÍCIO ${M.i+1} / ${n}${isBase?' · ★ BASE':''}${e.extra?' · EXTRA':''}</small><h2>${esc(e.name)}</h2>
+    <div class="m-head"><small>EXERCÍCIO ${M.i+1} / ${n}${isBase?' · ★ BASE':''}${e.extra?' · EXTRA':''}</small><h2>${esc(e.name)}</h2>${bpLine()}
       <span class="badge">${esc(info[0])}</span> <span class="muted" style="font-size:13px">${e.sets.length} × ${e.min}–${e.max} reps</span></div>
     ${anim(e.name,'m-anim')}`;
   if(j < 0){
@@ -1722,7 +1732,7 @@ function renderEvo(){
   const d28 = new Date(now - 28*864e5).toISOString().slice(0,10);
   const last28 = state.sessions.filter(s => s.date >= d28).length, tgt28 = 4*Math.min(5, state.plans.length), freq = Math.min(100, Math.round(last28/tgt28*100));
   let h = `<div class="pagehead"><div><small>DISCIPLINA GERA RESULTADO</small><h2>Evolução</h2></div><span class="badge">META ${goalW()} KG</span></div>
-    <div class="segx" id="segx">${[['resumo','Resumo'],['scan','BodyScan'],['novidades','Novidades'],['perfis','Perfis'],['semana','Semana'],['dieta','Dieta'],['taf','TAF'],['medalhas','Patente'],['checkin','Check-in'],['analise','Análise'],['medidas','Medidas'],['cargas','Cargas']].map(([k,v]) => `<button data-evo="${k}" class="${evoTab===k?'on':''}">${v}</button>`).join('')}</div>`;
+    <div class="segx" id="segx">${[['resumo','Resumo'],['scan','BodyScan'],['novidades','Novidades'],['perfis','Perfis'],['semana','Semana'],['dieta','Dieta'],['medalhas','Patente'],['checkin','Check-in'],['analise','Análise'],['medidas','Medidas'],['cargas','Cargas']].map(([k,v]) => `<button data-evo="${k}" class="${evoTab===k?'on':''}">${v}</button>`).join('')}</div>`;
   if(evoTab === 'resumo'){
     const delta = cur && prev ? num(cur.weight) - num(prev.weight) : null;
     const pct = cur ? Math.max(0, Math.min(100, (Math.min(num(cur.weight), goalW())/Math.max(num(cur.weight), goalW()))*100)) : 0;
@@ -2424,7 +2434,8 @@ function wireEvoExtra(){
 /* ---------- Patrulha: caminhada e corrida com GPS ---------- */
 const PATROL_KEY = 'forca92.patrol';
 const PTYPES = {walk:{label:'Caminhada', kcal:0.55, max:4}, run:{label:'Corrida', kcal:1.0, max:10}, ruck:{label:'Ruck', kcal:0.75, max:4}};
-const pIcon = t => ({walk:'🚶', run:'🏃', ruck:'🎒'})[t] || '🏃';
+const pIcon = t => ({walk:'🚶', run:'🏃', ruck:'🎒', circuito:'🎖'})[t] || '🏃';
+const actLabel = a => a.type === 'circuito' ? (a.name || 'Circuito') : (PTYPES[a.type]?.label || 'Atividade');
 let P = null, pWatch = null, pInt = null, pWake = null, pLastFix = null, pHiddenAt = 0, pLastSave = 0, ptype = 'run', pOpen = null, pMap = null;
 try { P = JSON.parse(localStorage.getItem(PATROL_KEY) || 'null'); } catch(e) { P = null; }
 
@@ -2707,8 +2718,8 @@ function renderPatrol(){
   h += `<div class="grid2" style="margin-bottom:12px"><div class="stat"><small>Este mês</small><b>${fmtKm(sum(mon,'distM'))}<i> km</i></b><em class="muted">${mon.length} atividade${mon.length===1?'':'s'}</em></div>
     <div class="stat"><small>Melhor ritmo (corrida)</small><b>${best ? fmtPace(best.movingSec, best.distM) : '—'}<i> /km</i></b><em class="muted">${best ? br(best.date)+' · '+fmtKm(best.distM)+' km' : 'corra 1 km ou mais'}</em></div></div>`;
   h += acts.length ? acts.map(a => `<div class="card act" data-act="${esc(a.id)}"><div class="mini">${routeSvg(a.segs||[], 86, 70, 6)}</div>
-      <div><h3>${pIcon(a.type)} ${PTYPES[a.type]?.label||'Atividade'}${a.loadKg ? ` · ${fmtKg(a.loadKg)} kg` : ''}${a.source === 'esteira' ? ' · esteira' : ''} · ${br(a.date)}</h3>
-      <div class="kv"><span><b>${fmtKm(a.distM)}</b> km</span><span>⏱ <b>${fmtClock(a.movingSec)}</b></span><span><b>${fmtPace(a.movingSec, a.distM)}</b> /km</span></div></div></div>`).join('')
+      <div><h3>${pIcon(a.type)} ${esc(actLabel(a))}${a.loadKg ? ` · ${fmtKg(a.loadKg)} kg` : ''}${a.source === 'esteira' ? ' · esteira' : ''} · ${br(a.date)}</h3>
+      <div class="kv">${a.type === 'circuito' ? `<span><b>${a.rounds||1}</b> volta${(a.rounds||1)>1?'s':''}</span><span>⏱ <b>${fmtClock(a.movingSec)}</b></span><span><b>${a.kcal||0}</b> kcal</span>` : `<span><b>${fmtKm(a.distM)}</b> km</span><span>⏱ <b>${fmtClock(a.movingSec)}</b></span><span><b>${fmtPace(a.movingSec, a.distM)}</b> /km</span>`}</div></div></div>`).join('')
     : `<div class="card muted">Nenhuma caminhada ou corrida ainda. Escolha o tipo e toque em Iniciar.</div>`;
   const root = $('cardio'); root.innerHTML = h;
   root.querySelectorAll('[data-ptype]').forEach(b => b.onclick = () => { ptype = b.dataset.ptype; renderPatrol(); });
@@ -2743,9 +2754,9 @@ function loadLeaflet(){
 function openActivity(id){
   const a = state.activities.find(x => x.id === id); if(!a) return;
   const maxS = Math.max(...(a.splits||[1]));
-  openSheet(`<div class="row"><h3>${pIcon(a.type)} ${PTYPES[a.type]?.label||'Atividade'}${a.loadKg ? ` · ${fmtKg(a.loadKg)} kg` : ''} · ${br(a.date)}</h3><small>${new Date(a.startedAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</small></div>
+  openSheet(`<div class="row"><h3>${pIcon(a.type)} ${esc(actLabel(a))}${a.loadKg ? ` · ${fmtKg(a.loadKg)} kg` : ''} · ${br(a.date)}</h3><small>${new Date(a.startedAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</small></div>
     ${(a.segs||[]).flat().length > 1 && navigator.onLine ? `<div class="mapsw" id="mapsw">${Object.entries(MAPSTYLES).map(([k,v]) => `<button data-ms="${k}" class="${mapStyle()===k?'on':''}">${v.label}</button>`).join('')}</div>` : ''}
-    ${a.source === 'esteira' ? `<div class="note">🏋 Registrado na esteira${a.incline ? ` · inclinação ${a.incline}%` : ''}${a.loadKg ? ` · carga ${fmtKg(a.loadKg)} kg` : ''}</div>` : `<div class="pmap" id="pmap">${routeSvg(a.segs||[], 340, 300)}</div>`}
+    ${a.source === 'circuito' ? `<div class="note">🎖 ${esc(a.name||'Circuito')} · ${a.rounds||1} volta${(a.rounds||1)>1?'s':''}</div>` : a.source === 'esteira' ? `<div class="note">🏋 Registrado na esteira${a.incline ? ` · inclinação ${a.incline}%` : ''}${a.loadKg ? ` · carga ${fmtKg(a.loadKg)} kg` : ''}</div>` : `<div class="pmap" id="pmap">${routeSvg(a.segs||[], 340, 300)}</div>`}
     <div class="grid2"><div class="stat"><small>Distância</small><b>${fmtKm(a.distM)}<i> km</i></b></div><div class="stat"><small>Tempo em movimento</small><b>${fmtClock(a.movingSec)}</b></div>
     <div class="stat"><small>Ritmo médio</small><b>${fmtPace(a.movingSec, a.distM)}<i> /km</i></b></div><div class="stat"><small>Gasto estimado</small><b>${a.kcal||0}<i> kcal</i></b>${a.gainM?`<em class="muted">↗ ${a.gainM} m de subida</em>`:''}</div></div>
     ${a.gaps ? `<p class="muted" style="margin:10px 0 0"><small>⚠ ${a.gaps} trecho${a.gaps>1?'s':''} sem GPS (${fmtClock(a.gapSec)}), ${fmtKm(a.estM||0)} km estimados em linha reta (tracejado).</small></p>` : ''}
@@ -3001,7 +3012,7 @@ function renderDietaTab(){
   const ws = weightsSorted().slice(-60);
   // média móvel de 7 dias por semana para o gráfico
   const weeks = []; if(ws.length){ for(let w = mondayOf(String(ws[0].date)); w <= mondayOf(t); w = addDays(w, 7)){ const a = avgWeight(addDays(w, 6)); if(a) weeks.push({label:brShort(w), y:Math.round(a.avg*10)/10}); } }
-  let h = goalCard() + `<div class="card"><div class="row"><h3>Peso de hoje</h3><span class="badge">${tr ? `média 7 dias ${fmtKg(tr.cur)} kg` : 'tendência após 2 semanas'}</span></div>
+  let h = goalCard() + cardapioCard() + `<div class="card"><div class="row"><h3>Peso de hoje</h3><span class="badge">${tr ? `média 7 dias ${fmtKg(tr.cur)} kg` : 'tendência após 2 semanas'}</span></div>
     <div class="wrow"><input id="wToday" inputmode="decimal" placeholder="${todayW ? fmtKg(todayW.weight) : (bodyWeight() ? fmtKg(bodyWeight()) : 'kg')}" value="${todayW ? esc(fmtKg(todayW.weight)) : ''}" aria-label="Peso de hoje em kg"><button class="btn-y" id="wSave">Salvar</button></div>
     <p class="muted" style="font-size:12.5px;margin:8px 0 0">Pese-se de manhã, em jejum, depois do banheiro. O peso do dia oscila; vale a <b>média da semana</b>.</p>
     ${weeks.length >= 2 ? `<h3 style="margin-top:12px;font-size:15px">Média semanal</h3>${lineChart(weeks.slice(-12), {unit:' kg', goal:goalW()})}` : ''}</div>
@@ -3419,7 +3430,7 @@ function tafCfg(){
   const c = state.settings.taf || {}, sex = c.sex || 'M';
   return {on:c.on !== false, name:c.name || 'Personalizado', sex, age:c.age || '', exam:c.exam || '', metas:{...TAF_REF[sex], ...(c.metas || {})}};
 }
-function lastTaf(){ return [...(state.tafTests||[])].sort((a,b) => String(b.date).localeCompare(String(a.date)))[0] || null; }
+function lastTaf(){ return [...(state.tafTests||[])].filter(t => !t.prog).sort((a,b) => String(b.date).localeCompare(String(a.date)))[0] || null; }
 const tafFmt = (e, v) => v == null || v === '' ? '—' : e.u === 's' ? String(num(v).toFixed(1)).replace('.', ',') + ' s' : e.u === 'm' ? Math.round(num(v)) + ' m' : Math.round(num(v)) + '';
 function tafEval(t){
   const M = tafCfg().metas;
@@ -3476,12 +3487,12 @@ function openTafSim(){
     const r = {}; $('sheet').querySelectorAll('[data-tv]').forEach(i => { const v = num(i.value); if(v > 0) r[i.dataset.tv] = v; });
     if(!Object.keys(r).length) return toast('Preencha ao menos uma prova.');
     const now = new Date().toISOString(), t = {id:uuid(), date:$('tsDate').value || today(), createdAt:now, updatedAt:now, r};
-    state.tafTests.push(t); save(); closeSheet(); evoTab = 'taf'; tab = 'evo'; render(); window.scrollTo({top:0});
+    state.tafTests.push(t); save(); closeSheet(); opsTab = 'taf'; tab = 'cardio'; render(); window.scrollTo({top:0});
     const ev = tafEval(t); toast(ev.passed === TAF_EVENTS.length ? '🪖 Aprovado em todas as provas!' : `Aprovado em ${ev.passed} de ${TAF_EVENTS.length} provas.`, 4000);
   };
 }
 function renderTafTab(){
-  const c = tafCfg(), tests = [...(state.tafTests||[])].sort((a,b) => String(a.date).localeCompare(String(b.date))), last = tests.at(-1), ev = last ? tafEval(last) : null;
+  const c = tafCfg(), tests = [...(state.tafTests||[])].filter(t => !t.prog).sort((a,b) => String(a.date).localeCompare(String(b.date))), last = tests.at(-1), ev = last ? tafEval(last) : null;
   const dleft = c.exam ? Math.round((Date.parse(c.exam) - Date.parse(today()))/864e5) : null, nd = nextTafDays();
   let h = `<div class="card"><div class="row"><div><small class="eyebrow" style="color:var(--y);letter-spacing:2px;font-size:11px">TAF + RUCK · ACADEMIA</small><h3 style="font-size:19px">${esc(c.name)}</h3></div>
     ${dleft != null ? `<span class="badge">${dleft >= 0 ? `faltam ${dleft} dias` : 'prova passou'}</span>` : ''}</div>
@@ -3507,11 +3518,11 @@ function renderTafTab(){
 }
 function wireTaf(){
   if($('tafSim')) $('tafSim').onclick = openTafSim;
-  document.querySelectorAll('[data-tdel]').forEach(b => b.onclick = () => { if(!confirm('Excluir este TAF simulado?')) return; const id = b.dataset.tdel; state.tafTests = state.tafTests.filter(t => t.id !== id); state.deleted.tafTests[id] = Date.now(); save(); renderEvo(); });
+  document.querySelectorAll('[data-tdel]').forEach(b => b.onclick = () => { if(!confirm('Excluir este TAF simulado?')) return; const id = b.dataset.tdel; state.tafTests = state.tafTests.filter(t => t.id !== id); state.deleted.tafTests[id] = Date.now(); save(); render(); });
   if($('tfSave')) $('tfSave').onclick = () => {
     const metas = {}; document.querySelectorAll('[data-tm]').forEach(i => { const v = num(i.value); if(v > 0) metas[i.dataset.tm] = v; });
     state.settings.taf = {on:$('tfOn').checked, name:$('tfName').value.trim() || 'Personalizado', sex:$('tfSex').value, exam:$('tfExam').value, metas};
-    state.settingsAt = Date.now(); save(); renderEvo(); toast('Concurso salvo.');
+    state.settingsAt = Date.now(); save(); render(); toast('Concurso salvo.');
   };
 }
 // ---------- bloco tático no fim de cada treino ----------
@@ -3528,13 +3539,29 @@ function tacticalCard(d){
   return `<div class="card tac"><div class="row"><div><small class="eyebrow" style="color:var(--y);letter-spacing:2px;font-size:11px">BLOCO TÁTICO · 15–20 MIN</small><h3>${B.t}</h3></div>${pri ? '<span class="badge solid">PRIORIDADE</span>' : ''}</div>
     <p style="font-size:14px;line-height:1.5;margin:6px 0 ${pri ? 4 : 10}px">${B.base}</p>${pri ? `<p style="font-size:13px;color:var(--y);margin:0 0 10px">Sua prova mais fraca no último TAF: faça <b>${B.extra}</b>.</p>` : ''}
     <div class="grid2">${B.tools.map(([k, a, lbl, sec]) => `<button class="btn-g btn-sm" data-tac="${k}" data-tacv="${a}" data-tacs="${sec||0}">${k === 'count' ? '🔢' : '🏋'} ${lbl}</button>`).join('')}</div>
-    <p class="muted" style="font-size:12px;margin:10px 0 0">${lastTaf() ? (nd ? `Próximo TAF simulado em ${nd} dia${nd===1?'':'s'}.` : '<b style="color:var(--y)">Está na hora do TAF simulado</b> (Evolução › TAF).') : 'Faça seu 1º TAF simulado em Evolução › TAF para o app saber sua prova mais fraca.'}</p></div>`;
+    <p class="muted" style="font-size:12px;margin:10px 0 0">${lastTaf() ? (nd ? `Próximo TAF simulado em ${nd} dia${nd===1?'':'s'}.` : '<b style="color:var(--y)">Está na hora do TAF simulado</b> (Operações › TAF).') : 'Faça seu 1º TAF simulado em Operações › TAF para o app saber sua prova mais fraca.'}</p></div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-tac]'); if(!b) return;
   if(b.dataset.tac === 'tread') return openTreadmill(b.dataset.tacv);
   const ev = TAF_EVENTS.find(x => x.k === b.dataset.tacv); openTool('count', ev ? ev.n : 'Contador', +b.dataset.tacs || 0, null);
 });
+// cardápio de exemplo — baixo sódio (pressão alta), dia de treino
+function cardapioCard(){
+  const M = [
+    ['Café da manhã','3 ovos mexidos (pouco sal) + 2 fatias de pão integral + 1 banana + café sem exagero'],
+    ['Lanche','Iogurte natural ou whey + 1 fruta + 1 punhado de castanhas sem sal'],
+    ['Almoço','Arroz (4–5 colheres) + feijão (1 concha, sem bacon ou linguiça) + 150–200 g de frango, carne magra ou peixe com tempero caseiro (alho, cebola, limão, ervas) + salada e legumes à vontade + 1 fio de azeite'],
+    ['Pré-treino (1–2 h antes)','Tapioca ou pão com frango desfiado ou ovo, ou batata-doce com patinho moído'],
+    ['Pós-treino','Whey + banana, ou uma refeição como o almoço'],
+    ['Jantar','Omelete, peixe ou carne + legumes + porção menor de arroz ou batata'],
+    ['Antes de dormir (opcional)','Iogurte natural ou queijo cottage']
+  ];
+  return `<div class="card"><details class="how"><summary>🍽 Cardápio de exemplo · baixo sódio</summary>
+    ${M.map(([h, t]) => `<div style="margin:10px 0 0"><b style="color:var(--y);font-size:13px">${h}</b><div style="font-size:14px;line-height:1.5">${t}</div></div>`).join('')}
+    <div class="note" style="margin-top:12px;font-size:13px"><b>Pressão alta:</b> sal no máximo 1 colher de chá rasa por dia, somando tudo. Corte embutidos, caldo em cubo, sachê de tempero, miojo, salgadinho, shoyu e sopa de pacote. Mais potássio: banana, feijão, batata-doce, folhas verde-escuras, abacate, laranja. Evite pré-treino em pó (estimulantes). Creatina e whey: confirme com seu médico.</div>
+    <p class="muted" style="font-size:12px;margin:8px 0 0">Dia de ruck ou circuito: + 1 fruta ou 2 colheres de arroz. Exemplo geral, não substitui nutricionista ou médico.</p></details></div>`;
+}
 // ---------- objetivo e meta (aba Dieta) ----------
 function goalCard(){
   const o = state.settings.objective || 'massa';
@@ -3551,6 +3578,248 @@ document.addEventListener('click', e => {
   if(e.target.closest('#goalSave')){ const v = num($('goalIn').value); if(!(v > 40 && v < 200)) return toast('Meta inválida.');
     state.settings.goalWeight = Math.round(v*10)/10; state.settingsAt = Date.now(); save(); renderEvo(); toast('Meta salva.'); }
 });
+
+/* =====================================================================
+   V9.16 · Operações: programas militares (camada extra, sem mexer no ABCD)
+   + cuidados com pressão alta
+   ===================================================================== */
+// exercícios novos (biblioteca, passo a passo e vídeo)
+Object.assign(EX, {
+  "Farmer's walk": ['Antebraço', 'Halteres pesados ao lado do corpo; caminhe em passos curtos e firmes com o tronco ereto.', [], 'antebraco', 'Antebraço', 'c'],
+  'Overhead carry': ['Ombros', 'Um halter estendido acima da cabeça; caminhe com o abdômen firme, sem arquear a lombar.', [], 'desenv', 'Ombros', 'c'],
+  'Dead hang': ['Antebraço', 'Pendurado na barra com os braços estendidos; segure o tempo indicado.', [], 'antebraco', 'Antebraço', 'i'],
+  'Burpee': ['Quadríceps', 'Agacha, apoia as mãos, joga as pernas para trás, volta e sobe com um salto.', [], 'agach', 'Quadríceps', 'c'],
+  'Mountain climber': ['Abdômen', 'Em prancha alta, leve os joelhos ao peito alternando, num ritmo constante.', [], 'abd', 'Abdômen', 'i'],
+  'Kettlebell swing': ['Glúteos', 'Quadril para trás e para frente com força; o kettlebell sobe até a linha do peito pelo impulso do quadril.', [], 'hinge', 'Glúteos', 'c'],
+  'Bear crawl': ['Abdômen', 'Mãos e pés no chão, joelhos a 2 dedos do chão; ande para a frente mão e pé opostos.', [], 'abd', 'Abdômen', 'i'],
+  'Corda naval': ['Ombros', 'Semiagachado, faça ondas alternadas com as cordas pelo tempo indicado.', [], 'lateral', 'Ombros', 'i'],
+  'Transporte de mochila': ['Costas', 'Mochila ou saco de areia abraçado junto ao peito; caminhe a distância indicada com o tronco ereto.', [], 'remada', 'Costas', 'c'],
+  'Step-up com halteres': ['Quadríceps', 'Halteres nas mãos, suba no banco com uma perna empurrando pelo calcanhar e desça controlando.', [], 'agach', 'Quadríceps', 'c'],
+  'Remo ergômetro': ['Costas', 'Empurre com as pernas, depois incline o tronco e puxe com os braços; volte na ordem inversa.', [], 'remada', 'Costas', 'c'],
+  'Elevação de joelhos na barra': ['Abdômen', 'Pendurado na barra, suba os joelhos até a altura do quadril sem balançar.', [], 'abd', 'Abdômen', 'i'],
+  'Caminhada inclinada na esteira': ['Glúteos', 'Esteira com 10–15% de inclinação, passos fortes sem segurar no corrimão (substitui o trenó).', [], 'gluteo', 'Glúteos', 'c'],
+  'Corrida na esteira': ['Quadríceps', 'Esteira com 1% de inclinação, ritmo indicado.', [], 'agach', 'Quadríceps', 'c']
+});
+Object.assign(EXEC, {
+  "Farmer's walk": {p:'Halteres ou kettlebells pesados ao lado do corpo, ombros para trás e para baixo, abdômen firme.', m:['Caminhe em passos curtos e firmes, olhando para a frente.','Não deixe o tronco inclinar para nenhum lado.','Na volta, vire com as pernas, sem girar a coluna.'], e:['Ombros caindo para a frente','Passos longos e balançados'], r:'Respire normal durante toda a caminhada.'},
+  'Overhead carry': {p:'Um halter estendido acima da cabeça, braço travado ao lado da orelha, costelas para baixo.', m:['Caminhe devagar a distância indicada.','Troque de braço e repita.'], e:['Arquear a lombar','Braço dobrando ou indo para a frente'], r:'Respire normal; nunca prenda o ar.'},
+  'Dead hang': {p:'Pendurado na barra, pegada pronada um pouco além dos ombros, braços estendidos, pés fora do chão.', m:['Segure o tempo indicado com o corpo parado.','Desça com os pés num banco, sem soltar de uma vez.'], e:['Balançar o corpo','Ombros totalmente soltos se sentir dor'], r:'Respire devagar e contínuo.'},
+  'Burpee': {p:'Em pé, pés na largura do quadril.', m:['Agache e apoie as mãos no chão.','Jogue as pernas para trás (prancha) e volte.','Suba e faça um pequeno salto. Versão leve: sem salto e sem jogar as pernas, passo a passo.'], e:['Lombar afundando na prancha','Cair sem controle no chão'], r:'Solte o ar ao subir; não prenda.'},
+  'Mountain climber': {p:'Prancha alta: mãos abaixo dos ombros, corpo reto.', m:['Leve um joelho em direção ao peito e volte, alternando.','Mantenha o quadril baixo e um ritmo constante.'], e:['Quadril alto','Mãos à frente dos ombros'], r:'Respiração curta e contínua.'},
+  'Kettlebell swing': {p:'Pés um pouco mais largos que o quadril, kettlebell à frente, coluna neutra.', m:['Leve o kettlebell para trás entre as pernas levando o quadril para trás.','Estenda o quadril com força: o kettlebell sobe até a linha do peito pelo impulso.','Deixe descer e repita; os braços só guiam.'], e:['Agachar em vez de levar o quadril para trás','Puxar com os braços','Arredondar as costas'], r:'Solte o ar quando o quadril estende.'},
+  'Bear crawl': {p:'Mãos e pés no chão, joelhos a 2 dedos do chão, costas retas.', m:['Avance mão direita e pé esquerdo juntos, depois o outro lado.','Passos curtos, quadril baixo e estável.'], e:['Quadril alto','Joelhos encostando no chão'], r:'Respire contínuo.'},
+  'Corda naval': {p:'Semiagachado, peito aberto, uma ponta da corda em cada mão.', m:['Faça ondas alternadas, rápidas e contínuas, pelo tempo indicado.','O movimento vem dos ombros; as pernas ficam firmes.'], e:['Tronco ereto demais (vai para a lombar)','Ondas fracas só com os punhos'], r:'Respire contínuo; não segure o ar.'},
+  'Transporte de mochila': {p:'Mochila carregada ou saco de areia abraçado junto ao peito, cotovelos fechados.', m:['Caminhe a distância indicada com o tronco ereto.','Para pegar do chão, agache com as costas retas.'], e:['Curvar as costas para pegar a carga','Inclinar o tronco para trás'], r:'Respire normal.'},
+  'Step-up com halteres': {p:'Halteres nas mãos, de frente para um banco firme na altura do joelho.', m:['Apoie um pé inteiro no banco e suba empurrando pelo calcanhar.','Desça controlando com a mesma perna.','Faça todas as reps de uma perna e troque.'], e:['Dar impulso com a perna de baixo','Joelho caindo para dentro'], r:'Solte o ar ao subir.'},
+  'Remo ergômetro': {p:'Pés presos, braços estendidos, joelhos dobrados e tronco levemente à frente.', m:['Empurre com as pernas primeiro.','Depois incline o tronco um pouco para trás e puxe o pegador até a parte de baixo do peito.','Volte na ordem contrária: braços, tronco, pernas.'], e:['Puxar com os braços antes das pernas','Arredondar as costas'], r:'Solte o ar na puxada.'},
+  'Elevação de joelhos na barra': {p:'Pendurado na barra, braços estendidos, corpo parado.', m:['Suba os joelhos até a altura do quadril ou mais, contraindo o abdômen.','Desça devagar sem balançar.'], e:['Balançar o corpo para subir'], r:'Solte o ar ao subir os joelhos.'},
+  'Caminhada inclinada na esteira': {p:'Esteira com 10–15% de inclinação, velocidade de caminhada forte.', m:['Passos fortes empurrando com o pé inteiro.','Sem segurar no corrimão.'], e:['Segurar o corrimão e inclinar o corpo para trás'], r:'Respire normal.'},
+  'Corrida na esteira': {p:'Esteira com 1% de inclinação.', m:['Corra no ritmo indicado, passos curtos e postura ereta.'], e:['Segurar no corrimão'], r:'Respiração ritmada.'}
+});
+Object.assign(EXEC, {
+  'Flexão de braço': {p:'Mãos um pouco além dos ombros, corpo reto da cabeça aos calcanhares, abdômen firme.', m:['Desça o peito até quase encostar no chão, cotovelos a uns 45° do corpo.','Empurre o chão até estender os braços. Versão mais leve: mãos num banco.'], e:['Quadril caindo','Cotovelos totalmente abertos'], r:'Puxe o ar ao descer e solte ao subir.'},
+  'Barra fixa pronada': {p:'Pendurado, pegada pronada um pouco mais larga que os ombros, braços estendidos.', m:['Puxe levando os cotovelos para baixo até o queixo passar a barra.','Desça controlando até estender os braços. Sem conseguir: use o gráviton ou faça só a descida lenta (negativa).'], e:['Balançar o corpo','Subir só até a metade'], r:'Solte o ar ao subir.'},
+  'Abdominal tradicional': {p:'Deitado, joelhos dobrados, pés no chão, mãos cruzadas no peito.', m:['Enrole o tronco aproximando as costelas do quadril.','Desça devagar.'], e:['Puxar o pescoço com as mãos'], r:'Solte o ar ao subir.'},
+  'Agachamento livre sem peso': {p:'Pés na largura dos ombros, braços à frente.', m:['Desça levando o quadril para trás até a coxa ficar paralela ao chão.','Suba empurrando o chão.'], e:['Joelhos caindo para dentro','Tirar o calcanhar do chão'], r:'Puxe o ar ao descer, solte ao subir.'}
+});
+Object.assign(VIDEOS, {"Farmer's walk":'VZ-E-YYbYEg', 'Dead hang':'3CEmHJXbNpc', 'Burpee':'eehyiE523vY', 'Mountain climber':'DTVVwQs-zoM', 'Kettlebell swing':'nCy4goTGrzk', 'Bear crawl':'O_3rykW-vlI', 'Corda naval':'SUziGC1wU_k', 'Step-up com halteres':'Gh0gcCAj-xo', 'Remo ergômetro':'mY-Ll41jcBs', 'Elevação de joelhos na barra':'crMmq9UwiHo', 'Overhead carry':'xOqrGtEg-6U', 'Flexão de braço':'9ozLIq3Nmkw', 'Transporte de mochila':'hBu76e72MHw', 'Barra fixa pronada':'baHNvdckhC4'});
+// pressão alta (informado pelo Diego): respiração sem prender o ar
+EXEC['Levantamento terra'].r = 'Solte o ar ao subir e puxe ao descer. Nunca prenda o ar (pressão alta).';
+EXEC['Levantamento terra'].m[2] = 'Desça levando o quadril para trás e a barra rente às pernas. Nesta ficha: 2 séries, sem chegar à falha.';
+if(state.settings.bpCare === undefined){ state.settings.bpCare = true; state.settingsAt = Math.max(stamp(state.settingsAt) || 0, Date.parse('2026-12-17T15:00:00Z')); save(); }
+const bpLine = () => state.settings.bpCare ? `<div class="bpnote">🫁 Respire sempre: solte o ar no esforço, <b>sem prender</b>. Tontura, dor no peito ou dor de cabeça forte: pare.</div>` : '';
+
+// ---------- programas ----------
+// item: [exercício, prescrição por nível (Iniciante, Intermediário, Avançado, Elite)] — prescrições curtas
+const LV = ['Iniciante','Intermediário','Avançado','Elite'];
+const FINALIZACAO = {name:'Finalização militar', rest:60, rounds:[2,3,3,4], st:[['Flexão de braço','15 reps',15],['Burpee','8 reps',8],['Mountain climber','20 reps',20],['Prancha','30 s',0,30]]};
+const SPARTAN = {name:'Operação Spartan', rest:105, rounds:[2,3,4,5], st:[['Remo ergômetro','400 m'],['Kettlebell swing','15 reps'],['Flexão de braço','15 reps'],['Transporte de mochila','30 m'],['Corda naval','30 s',0,30],['Burpee','8 reps'],['Barra fixa pronada','5 reps'],['Bear crawl','20 m'],['Prancha','40 s',0,40]]};
+const OPS = {
+  sf:{name:'Special Forces Hybrid', tag:'Físico militar: força, pegada e condicionamento', blocks:{
+      A:{t:'Carregamentos', items:[['Overhead carry',['2×20 m/braço','3×20 m/braço','3×25 m/braço','4×25 m/braço']],["Farmer's walk",['2×30 m','3×30 m','4×30 m','4×40 m']]]},
+      C:{t:'Pegada e trapézio', items:[['Dead hang',['2×20 s','3×30 s','3×40 s','4×45 s']],["Farmer's walk",['3×30 m','4×30 m','4×40 m','5×40 m']]]},
+      B:{t:'Finalização militar', circuit:FINALIZACAO},
+      D:{t:'Ruck na esteira', items:[['Ruck',['25–30 min','30–40 min','40–45 min','45–60 min']]], tread:'ruck'}},
+    circuit:SPARTAN, test:[['barra','Barra fixa máx.','rep',true],['flexao2','Flexão em 2 min','rep',true],['hang','Dead hang','s',true],['spartan','Spartan 3 voltas','s',false]]},
+  seal:{name:'SEAL Operator', tag:'Calistenia e resistência (sem natação)', blocks:{
+      A:{t:'Pirâmide de flexão', items:[['Flexão de braço',['1-2-3-4-3-2-1','1→5→1','1→6→1','1→8→1']]]},
+      C:{t:'Barra + suspensão', items:[['Barra fixa pronada',['4×máx−2','5×máx−2','6×máx−2','8×máx−1']],['Dead hang',['2×20 s','3×30 s','3×40 s','3×60 s']]]},
+      B:{t:'Flexão + abdominal', items:[['Flexão de braço',['3×1 min','4×1 min','5×1 min','6×1 min']],['Abdominal tradicional',['3×1 min','4×1 min','5×1 min','6×1 min']]]},
+      D:{t:'Corrida contínua', items:[['Corrida na esteira',['15 min leve','20 min','25–30 min','35–40 min']]], tread:'run'}},
+    circuit:{name:'Operação Tridente', rest:90, rounds:[2,3,4,5], st:[['Burpee','10 reps'],['Flexão de braço','20 reps'],['Abdominal tradicional','20 reps'],['Barra fixa pronada','5 reps'],['Mountain climber','30 reps'],['Agachamento livre sem peso','20 reps'],['Corrida na esteira','400 m']]},
+    test:[['flexao2','Flexão em 2 min','rep',true],['abd2','Abdominal em 2 min','rep',true],['barra','Barra fixa máx.','rep',true],['run24','Corrida 2,4 km','s',false]]},
+  marine:{name:'Marine Combat', tag:'Explosão e força funcional', blocks:{
+      A:{t:'Potência de pernas', items:[['Step-up com halteres',['2×8/perna','3×10/perna','3×12/perna','4×12/perna']],['Kettlebell swing',['2×12','3×15','4×15','5×20']]]},
+      C:{t:'Carga e tração', items:[["Farmer's walk",['3×30 m','4×30 m','4×40 m','5×40 m']],['Barra fixa pronada',['3×máx−2','3×máx−1','4×máx−1','5×máx']]]},
+      B:{t:'Explosão', items:[['Burpee',['3×6','4×8','5×8','6×10']],['Flexão de braço',['2×12','3×15','4×15','4×20']]]},
+      D:{t:'Trenó (esteira inclinada)', items:[['Caminhada inclinada na esteira',['4×45 s forte','5×1 min','6×1 min','8×1 min']]], tread:'walk'}},
+    circuit:{name:'Operação Fuzileiro', rest:90, rounds:[2,3,4,5], st:[['Kettlebell swing','20 reps'],['Step-up com halteres','10/perna'],['Transporte de mochila','40 m'],['Flexão de braço','15 reps'],['Caminhada inclinada na esteira','1 min',0,60],['Burpee','10 reps']]},
+    test:[['barra','Barra fixa máx.','rep',true],['prancha','Prancha','s',true],['kb2','KB swing em 2 min','rep',true],['run3','Corrida 3 km','s',false]]},
+  ranger:{name:'Ranger Endurance', tag:'Marcha, carga e resistência', blocks:{
+      A:{t:'Subida com mochila', items:[['Step-up com halteres',['2×10/perna (mochila)','3×12/perna','4×12/perna','4×15/perna']]]},
+      C:{t:'Pegada de marcha', items:[["Farmer's walk",['3×40 m','4×40 m','5×40 m','6×40 m']],['Dead hang',['2×30 s','3×30 s','3×45 s','4×60 s']]]},
+      B:{t:'Resistência de tronco', items:[['Flexão de braço',['2×12','3×15','4×15','4×20']],['Prancha',['2×30 s','3×40 s','3×60 s','4×60 s']]]},
+      D:{t:'Ruck longo', items:[['Ruck',['30 min','45 min','45–60 min','60–75 min']]], tread:'ruck'}},
+    circuit:{name:'Operação Ranger', rest:90, rounds:[1,2,3,3], st:[['Ruck','20 min na esteira',0,1200],["Farmer's walk",'40 m'],['Step-up com halteres','12/perna'],['Transporte de mochila','40 m'],['Prancha','45 s',0,45]]},
+    test:[['ruck5','Ruck 5 km (10% do peso)','s',false],['flexao2','Flexão em 2 min','rep',true],['abd2','Abdominal em 2 min','rep',true],['barra','Barra fixa máx.','rep',true]]},
+  spartan:{name:'Spartan Challenge', tag:'Circuitos e desafios físicos', blocks:{
+      A:{t:'Burpees', items:[['Burpee',['3×6','3×10','4×10','5×12']]]},
+      C:{t:'Corda naval', items:[['Corda naval',['3×20 s','4×30 s','5×30 s','6×40 s']]]},
+      B:{t:'Finalização militar', circuit:FINALIZACAO},
+      D:{t:'Remo intervalado', items:[['Remo ergômetro',['4×250 m','5×300 m','6×300 m','8×300 m']]]}},
+    circuit:SPARTAN, test:[['spartan','Spartan 3 voltas','s',false],['burpee5','Burpees em 5 min','rep',true],['barra','Barra fixa máx.','rep',true]]},
+  taf:{name:'TAF Brasil', tag:'Teste físico de concurso (veja a aba TAF)', blocks:null,
+    circuit:{name:'Circuito TAF', rest:120, rounds:[1,2,2,3], st:[['Barra fixa pronada','máx.'],['Flexão de braço','1 min',0,60],['Abdominal tradicional','1 min',0,60],['Corrida na esteira','1 km']]}, test:null}
+};
+function opsCfg(){ const c = state.settings.ops || {}; return {prog:OPS[c.prog] ? c.prog : 'sf', level:Math.min(3, Math.max(0, +c.level || 0)), day:c.day == null ? 3 : +c.day, start:c.start || today()}; }
+function opsWeek(){ return Math.max(1, Math.floor((Date.parse(today()) - Date.parse(opsCfg().start))/(7*864e5)) + 1); }
+const halfVol = () => opsWeek() <= 2;
+function circuitRounds(C){ const c = opsCfg(), base = C.rounds[c.level]; return Math.max(1, halfVol() ? Math.ceil(base/2) : base); }
+let opsTab = 'patrulha';
+const WD = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+
+// bloco do programa no fim do treino ABCD (TAF mantém o bloco tático do TAF)
+const _tacticalTaf = tacticalCard;
+tacticalCard = function(d){
+  const c = opsCfg();
+  if(c.prog === 'taf') return _tacticalTaf(d);
+  if(!tafCfg().on) return '';
+  const L = (state.plans[d]?.name || '').trim().charAt(0).toUpperCase(), P = OPS[c.prog], B = P.blocks?.[L]; if(!B) return '';
+  const body = B.circuit
+    ? `<p style="font-size:14px;margin:6px 0 10px">${circuitRounds(B.circuit)} volta${circuitRounds(B.circuit)>1?'s':''}: ${B.circuit.st.map(s => `${esc(s[1])} de ${esc(s[0].toLowerCase())}`).join(', ')}. Descanso ${B.circuit.rest} s entre voltas.</p>
+       <button class="btn-y btn-sm w100" data-opsrun="block" data-l="${L}">▶ Iniciar ${esc(B.circuit.name.toLowerCase())}</button>`
+    : `<div class="opsitems">${B.items.map(([n, p]) => `<button class="opsit" data-opshow="${esc(n)}"><b>${esc(n)}</b><span>${esc(p[c.level])}</span><i>Como fazer ›</i></button>`).join('')}</div>
+       ${B.tread ? `<button class="btn-g btn-sm w100" data-tac="tread" data-tacv="${B.tread}" style="margin-top:8px">🏋 Registrar na esteira</button>` : ''}`;
+  return `<div class="card tac"><div class="row"><div><small class="eyebrow" style="color:var(--y);letter-spacing:2px;font-size:11px">${esc(P.name.toUpperCase())} · ${LV[c.level].toUpperCase()}</small><h3>${esc(B.t)}</h3></div></div>
+    ${halfVol() ? '<p class="muted" style="font-size:12.5px;margin:4px 0 0">Semanas 1–2: faça metade do volume e observe a recuperação.</p>' : ''}${body}${bpLine()}</div>`;
+};
+// aviso no Treino no dia da Operação (dia extra, não conta como treino do ABCD)
+function opsTodayCard(){
+  const c = opsCfg(); if(new Date().getDay() !== c.day) return '';
+  const C = OPS[c.prog].circuit;
+  return `<div class="note" style="border-color:var(--y);display:flex;gap:10px;align-items:center"><span style="flex:1">🎖 <b>Hoje é dia de Operação:</b> ${esc(C.name)} (${circuitRounds(C)} volta${circuitRounds(C)>1?'s':''}). Não conta como treino do ABCD.</span><button class="btn-y btn-sm" data-opsrun="day">Iniciar</button></div>`;
+}
+
+// ---------- executor de circuito (tela cheia) ----------
+function runCircuit(C, label){
+  const R = circuitRounds(C), st = C.st, t0 = Date.now();
+  let r = 1, i = 0, resting = 0, timer = null, left = 0, show = false;
+  let o = $('opsRun'); if(o) o.remove(); o = document.createElement('div'); o.id = 'opsRun'; o.className = 'tafTool'; document.body.appendChild(o);
+  try{ navigator.wakeLock?.request('screen').then(l => o._wl = l).catch(() => {}); }catch(e){}
+  let clk = null; const close = () => { clearInterval(timer); clearInterval(clk); try{ o._wl?.release(); }catch(e){} o.remove(); };
+  const clock = () => { const s = Math.round((Date.now() - t0)/1000); return `${Math.floor(s/60)}:${pad(s%60)}`; };
+  const next = () => {
+    clearInterval(timer); timer = null; left = 0; show = false;
+    if(i < st.length - 1){ i++; draw(); return; }
+    if(r < R){ r++; i = 0; resting = C.rest; speak(`Volta ${r-1} concluída. Descanso.`);
+      timer = setInterval(() => { resting--; if(resting === 10) speak('Dez segundos'); if(resting <= 0){ clearInterval(timer); timer = null; resting = 0; speak(`Volta ${r}. ${st[0][0]}`); } draw(); }, 1000); draw(); return; }
+    finish();
+  };
+  const finish = () => {
+    const sec = Math.round((Date.now() - t0)/1000), W = curWeightKg() || 85, now = new Date().toISOString();
+    const kcal = Math.round(8 * W * sec/3600);
+    state.activities.push({id:uuid(), type:'circuito', source:'circuito', name:C.name, rounds:R, date:today(), startedAt:new Date(t0).toISOString(), finishedAt:now, updatedAt:now, distM:0, movingSec:sec, elapsedSec:sec, gainM:0, kcal, splits:[], gaps:0, segs:[]});
+    save(); speak('Operação concluída!');
+    o.innerHTML = `<div class="tt-top"><b>${esc(C.name)}</b></div><div style="flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center">
+      <div style="font-size:56px">🎖</div><h2 style="font-size:26px;margin:10px 0">Operação concluída</h2>
+      <p class="muted">${R} volta${R>1?'s':''} · ${clock()} · ~${kcal} kcal</p></div><button class="btn-y w100" id="orOk">OK</button>`;
+    $('orOk').onclick = () => { close(); render(); };
+  };
+  const draw = () => {
+    const s = st[i], secs = s[3] || 0;
+    o.innerHTML = `<div class="tt-top"><b>${esc(label || C.name)}</b><button class="btn-g btn-sm" id="orX">Sair</button></div>
+      <div class="or-meta"><span>Volta <b>${r}/${R}</b></span><span>Estação <b>${i+1}/${st.length}</b></span><span>⏱ <b id="orClk">${clock()}</b></span></div>
+      ${resting ? `<div class="or-rest"><small>DESCANSO</small><b>${resting}</b><span>Próxima volta: ${esc(st[0][0])}</span><button class="btn-g btn-sm" id="orSkip">Pular descanso</button></div>`
+      : `<div class="or-st"><small>${esc(s[1])}</small><h2>${esc(s[0])}</h2>${secs ? `<div class="tt-clock ${timer?'run':''}">${Math.floor((left||secs)/60)}:${pad((left||secs)%60)}</div>` : ''}
+        <button class="btn-g btn-sm" id="orHow">${show ? 'Fechar como fazer' : '📖 Como fazer'}</button>
+        ${show ? `<div class="or-how">${videoBlock(s[0])}${execHtml(s[0]) || `<p>${esc(EX[s[0]]?.[1] || '')}</p>`}</div>` : `<p class="muted" style="font-size:13px;margin:10px 0 0">Próxima: ${esc((st[i+1] || st[0])[0])}</p>`}</div>`}
+      ${bpLine()}
+      ${resting ? '' : `<div class="grid2" style="margin-top:10px">${secs ? `<button class="btn-g" id="orGo">${timer ? '■ Parar' : `▶ ${secs} s`}</button>` : '<span></span>'}<button class="btn-y" id="orNext">✓ Feito</button></div>`}`;
+    $('orX').onclick = () => { if(confirm('Sair da operação? O que foi feito não será registrado.')) close(); };
+    if($('orSkip')) $('orSkip').onclick = () => { clearInterval(timer); timer = null; resting = 0; draw(); };
+    if($('orHow')) $('orHow').onclick = () => { show = !show; draw(); };
+    if($('orNext')) $('orNext').onclick = next;
+    if($('orGo')) $('orGo').onclick = () => {
+      if(timer){ clearInterval(timer); timer = null; draw(); return; }
+      left = secs; speak('Valendo');
+      timer = setInterval(() => { left--; if(left === 10) speak('Dez segundos'); if(left <= 0){ clearInterval(timer); timer = null; speak('Tempo'); try{ navigator.vibrate?.([200,100,200]); }catch(e){} next(); return; } draw(); }, 1000); draw();
+    };
+  };
+  clk = setInterval(() => { const c = $('orClk'); if(c) c.textContent = clock(); }, 1000);
+  speak(`${C.name}. Volta 1. ${st[0][0]}`); draw();
+}
+function showHow(n){
+  openSheet(`<h3>${esc(n)}</h3>${videoBlock(n)}${execHtml(n) || `<p>${esc(EX[n]?.[1] || '')}</p>`}${bpLine()}<button class="btn-y w100" id="hwOk" style="margin-top:12px">OK</button>`);
+  $('hwOk').onclick = closeSheet;
+}
+document.addEventListener('click', e => {
+  const h = e.target.closest('[data-opshow]'); if(h){ const n = h.dataset.opshow; if(n === 'Ruck') return openTreadmill('ruck'); return showHow(n); }
+  const b = e.target.closest('[data-opsrun]'); if(!b) return;
+  const c = opsCfg(), P = OPS[c.prog];
+  if(b.dataset.opsrun === 'block'){ const B = P.blocks?.[b.dataset.l]; if(B?.circuit) runCircuit(B.circuit, B.t); return; }
+  runCircuit(P.circuit);
+});
+
+// ---------- teste do programa (a cada 4 semanas) ----------
+function lastOpsTest(prog){ return [...(state.tafTests||[])].filter(t => t.prog === prog).sort((a,b) => String(b.date).localeCompare(String(a.date)))[0] || null; }
+const opsFmt = (u, v) => v == null || v === '' ? '—' : u === 's' ? (num(v) >= 120 ? `${Math.floor(num(v)/60)}:${pad(Math.round(num(v)%60))}` : Math.round(num(v)) + ' s') : Math.round(num(v)) + '';
+function openOpsTest(){
+  const c = opsCfg(), P = OPS[c.prog], last = lastOpsTest(c.prog);
+  openSheet(`<h3>🎖 Teste · ${esc(P.name)}</h3><p class="muted" style="font-size:13px;margin:4px 0 8px">Faça com 3–5 min de descanso entre as provas. Tempos em mm:ss ou segundos.</p>
+    ${P.test.map(([k, n, u]) => `<div class="tafrow"><div><b>${esc(n)}</b>${last?.r?.[k] ? `<small>último: ${opsFmt(u, last.r[k])}</small>` : ''}</div>
+      <div class="tafin"><input data-ov="${k}" data-u="${u}" inputmode="${u === 's' ? 'text' : 'numeric'}" placeholder="${u === 's' ? 'mm:ss' : 'reps'}"><button class="btn-g btn-sm" data-ot="${k}" data-u="${u}">${u === 's' ? '⏱' : '🔢'}</button></div></div>`).join('')}
+    <button class="btn-y w100" id="otSave" style="margin-top:12px">Salvar teste</button>`);
+  $('sheet').querySelectorAll('[data-ot]').forEach(b => b.onclick = () => { const k = b.dataset.ot, t = P.test.find(x => x[0] === k);
+    openTool(b.dataset.u === 's' ? 'watch' : 'count', t[1], /2 min/.test(t[1]) ? 120 : /5 min/.test(t[1]) ? 300 : 0, v => { const i = $('sheet').querySelector(`[data-ov="${k}"]`); if(i) i.value = String(v).replace('.', ','); }); });
+  $('otSave').onclick = () => {
+    const r = {}; $('sheet').querySelectorAll('[data-ov]').forEach(i => { let v = i.value.trim(); if(!v) return;
+      if(i.dataset.u === 's' && v.includes(':')){ const [m, s] = v.split(':'); v = (+m)*60 + num(s); } else v = num(v); if(v > 0) r[i.dataset.ov] = v; });
+    if(!Object.keys(r).length) return toast('Preencha ao menos uma prova.');
+    const now = new Date().toISOString(); state.tafTests.push({id:uuid(), prog:c.prog, date:today(), createdAt:now, updatedAt:now, r});
+    save(); closeSheet(); renderPatrol(); toast('Teste salvo.');
+  };
+}
+
+// ---------- aba Operações › Programas ----------
+function renderOpsProgramas(){
+  const c = opsCfg(), P = OPS[c.prog], C = P.circuit, tests = (state.tafTests||[]).filter(t => t.prog === c.prog).sort((a,b) => String(a.date).localeCompare(String(b.date)));
+  let h = `<div class="card"><small class="eyebrow" style="color:var(--y);letter-spacing:2px;font-size:11px">PROGRAMA ATIVO · SEMANA ${opsWeek()}</small><h3 style="font-size:20px">${esc(P.name)}</h3><p class="muted" style="font-size:13px;margin:2px 0 10px">${esc(P.tag)}</p>
+    <label>Nível</label><div class="seg" style="grid-template-columns:repeat(4,1fr);margin:0 0 8px">${LV.map((l, i) => `<button data-olv="${i}" class="${c.level===i?'on':''}">${l}</button>`).join('')}</div>
+    <label>Dia da Operação (circuito extra)</label><select id="oDay">${WD.map((d, i) => `<option value="${i}" ${c.day===i?'selected':''}>${d}</option>`).join('')}</select>
+    <p class="muted" style="font-size:12.5px;margin:8px 0 10px">O ABCD não muda. O programa coloca um <b>bloco de 15–20 min no fim de cada treino</b> e um <b>circuito no dia da Operação</b>.${halfVol() ? ' Semanas 1–2: metade do volume.' : ''}</p>
+    <div class="opscirc"><b>${esc(C.name)}</b> · ${circuitRounds(C)} volta${circuitRounds(C)>1?'s':''} · descanso ${C.rest} s<ol>${C.st.map(s => `<li><button class="linkb" data-opshow="${esc(s[0])}">${esc(s[0])}</button> <span class="muted">${esc(s[1])}</span></li>`).join('')}</ol></div>
+    <button class="btn-y w100" data-opsrun="day">▶ Iniciar ${esc(C.name)}</button>${bpLine()}</div>`;
+  if(P.test){
+    const last = tests.at(-1), nd = last ? Math.max(0, 28 - Math.round((Date.parse(today()) - Date.parse(last.date))/864e5)) : 0;
+    h += `<div class="card"><div class="row"><h3>Teste do programa</h3><span class="badge">${last ? (nd ? `próximo em ${nd} d` : 'está na hora') : 'faça o 1º'}</span></div>
+      ${tests.length ? `<table class="t" style="margin-top:8px"><tr><th>Data</th>${P.test.map(t => `<th>${esc(t[1].split(' ')[0])}</th>`).join('')}</tr>${[...tests].reverse().slice(0,6).map(t => `<tr><td>${br(t.date)}</td>${P.test.map(([k,,u]) => `<td>${opsFmt(u, t.r?.[k])}</td>`).join('')}</tr>`).join('')}</table>` : '<p class="muted" style="font-size:13px">Faça o teste agora para ter sua base e repita a cada 4 semanas.</p>'}
+      <button class="btn-g w100" id="oTest" style="margin-top:10px">Fazer o teste</button></div>`;
+  } else h += `<div class="card"><p class="muted" style="font-size:13px;margin:0">No TAF Brasil, o teste é o <b>TAF simulado</b> na aba TAF.</p></div>`;
+  h += `<div class="card"><h3>Trocar de programa</h3>${Object.entries(OPS).map(([k, p]) => `<button class="opsprog ${k===c.prog?'on':''}" data-oprog="${k}"><b>${esc(p.name)}</b><small>${esc(p.tag)}</small></button>`).join('')}
+    <p class="muted" style="font-size:11.5px;margin:8px 0 0">Programas inspirados em treinos militares, sem vínculo com as Forças Armadas.</p></div>
+    <div class="card"><label class="gchk" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="oBp" ${state.settings.bpCare ? 'checked' : ''} style="width:20px;height:20px"> Cuidados com pressão alta (lembretes de respiração)</label></div>`;
+  return h;
+}
+function wireOpsProgramas(){
+  const set = patch => { state.settings.ops = {...opsCfg(), ...patch}; state.settingsAt = Date.now(); save(); renderPatrol(); };
+  document.querySelectorAll('[data-olv]').forEach(b => b.onclick = () => set({level:+b.dataset.olv}));
+  if($('oDay')) $('oDay').onchange = e => set({day:+e.target.value});
+  document.querySelectorAll('[data-oprog]').forEach(b => b.onclick = () => { if(b.dataset.oprog === opsCfg().prog) return; if(!confirm(`Trocar para ${OPS[b.dataset.oprog].name}? O nível e a semana recomeçam.`)) return; set({prog:b.dataset.oprog, start:today(), level:0}); });
+  if($('oTest')) $('oTest').onclick = openOpsTest;
+  if($('oBp')) $('oBp').onchange = e => { state.settings.bpCare = e.target.checked; state.settingsAt = Date.now(); save(); renderPatrol(); };
+}
+// aba Operações = Patrulha + Programas + TAF
+const _renderPatrolCore = renderPatrol;
+const opsSeg = () => `<div class="seg" style="grid-template-columns:repeat(3,1fr);margin:0 0 12px">${[['patrulha','Patrulha'],['programas','Programas'],['taf','TAF']].map(([k, v]) => `<button data-ops="${k}" class="${opsTab===k?'on':''}">${v}</button>`).join('')}</div>`;
+renderPatrol = function(){
+  if(opsTab === 'patrulha'){ _renderPatrolCore(); const ph = $('cardio').querySelector('.pagehead'); if(ph) ph.insertAdjacentHTML('afterend', opsSeg()); }
+  else {
+    $('cardio').innerHTML = `<div class="pagehead"><div><small>PROGRAMAS MILITARES · TAF</small><h2>Operações</h2></div><span class="badge">${esc(OPS[opsCfg().prog].name)}</span></div>${opsSeg()}`
+      + (opsTab === 'taf' ? renderTafTab() : renderOpsProgramas());
+    if(opsTab === 'taf') wireTaf(); else wireOpsProgramas();
+  }
+  $('cardio').querySelectorAll('[data-ops]').forEach(b => b.onclick = () => { opsTab = b.dataset.ops; renderPatrol(); window.scrollTo({top:0}); });
+};
 
 /* ---------- navegação ---------- */
 function render(){
