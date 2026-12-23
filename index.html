@@ -517,6 +517,8 @@ body.in-patrol .timer{display:none!important}
 .opscirc{background:#12171c;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:13.5px}.opscirc ol{margin:6px 0 0;padding-left:20px}.opscirc li{margin:3px 0}
 .linkb{background:none;border:0;padding:0;color:var(--txt);font-weight:600;text-decoration:underline;text-decoration-color:#555;font-size:13.5px}
 .opsprog{display:block;width:100%;text-align:left;background:#12171c;border:1.5px solid var(--line2);border-radius:12px;padding:10px 12px;margin-top:8px}.opsprog small{display:block;color:var(--mut);font-weight:500;font-size:12.5px}.opsprog.on{border-color:var(--y);background:#1d1a0c}
+.pcnote{margin:6px 0 4px;padding:6px 10px;border-radius:9px;background:#1b1a10;border:1px solid #4a4216;color:#f3dc84;font-size:12.5px;line-height:1.4;text-align:left}
+.card.pcban{border-color:#4a4216;background:linear-gradient(180deg,#19170c,#111518)}
 </style>
 </head>
 <body>
@@ -597,7 +599,7 @@ body.in-patrol .timer{display:none!important}
    FORÇA 92 — V8
    Compatível com os dados da V5–V7 (mesma chave local e mesma tabela).
    ===================================================================== */
-const APP_VERSION = '9.16';
+const APP_VERSION = '9.17';
 const KEY = 'forca92.v5';           // mesma chave das versões anteriores: dados preservados
 const CLOUD_KEY = 'forca92.cloud';
 const PENDING_KEY = 'forca92.photoPending';
@@ -758,17 +760,29 @@ const PROGRAMS = {
     peak: [[0,0],[1,0],[2,0],[3,0]],
     weekNotes: {1:'Base: encontre as cargas, 2–3 reps em reserva. Compostos com 2–3 min de descanso, isolados 60–90 s. Faça o check-in.', 2:'Carga: bateu o topo da faixa em todas as séries? +2,5 kg na barra ou +1–2 kg no halter. 1–2 reps em reserva.', 3:'Pico: +1 série no 1º exercício de cada ficha (já incluída). Última série perto da falha.', 4:'Descarga: o app reduz as séries para ~60%, mesma carga, 3 reps em reserva. Recupera para o próximo ciclo.'},
     plans: [
-      {name:'A · Pernas + Ombros', short:'A Pernas', ex:[['Agachamento no Smith',4,6,8],['Stiff no Smith',3,8,10],['Leg press 45°',3,10,12],['Flexora sentada',3,10,12],['Cadeira extensora',2,12,15],['Desenvolvimento com halteres',3,8,10],['Elevação lateral com halteres',3,12,15],['Encolhimento com halteres',4,10,15],['Crucifixo inverso na polia',3,12,15],['Panturrilha em pé',3,12,15]]},
+      {name:'A · Pernas + Ombros', short:'A Pernas', ex:[['Agachamento no Smith',4,6,8],['Stiff no Smith',3,8,10],['Leg press 45°',3,10,12],['Flexora sentada',3,10,12],['Cadeira extensora',2,12,15],['Desenvolvimento com halteres',3,8,10],['Elevação lateral com halteres',3,12,15],['Encolhimento com halteres',4,10,15],['Borboleta invertida',3,12,15],['Panturrilha em pé',3,12,15]]},
       {name:'C · Costas + Bíceps', short:'C Costas', ex:[['Puxada articulada',4,8,10],['Remada articulada',4,8,10],['Remada cavalinho com apoio',3,10,12],['Borboleta invertida',3,12,15],['Rosca direta com barra reta',4,6,10],['Rosca bíceps inclinado',3,8,12],['Rosca martelo na corda',3,10,12]]},
       {name:'B · Peito + Tríceps', short:'B Peito', ex:[['Supino reto com barra',4,6,8],['Supino inclinado com halteres',3,8,10],['Peck deck',3,12,15],['Elevação lateral com halteres',3,12,15],['Paralelas na máquina',3,8,12],['Tríceps francês na corda',3,10,12],['Tríceps corda',2,12,15],['Prancha',3,30,60]]},
       {name:'D · Inferior + Superior', short:'D Total', ex:[['Levantamento terra',2,5,8],['Supino inclinado na máquina',3,8,10],['Puxada com triângulo',3,8,10],['Afundo no Smith',3,10,12],['Elevação lateral na máquina',3,12,15],['Encolhimento na máquina',3,10,15],['Rosca Scott na polia',3,10,12],['Tríceps francês com halter',2,10,12],['Abdominal no banco declinado',3,10,15],['Panturrilha na máquina',3,12,20]]}
+    ]
+  },
+  precir: {
+    name: 'Pré-cirurgia · Força superior', weeks: 4, repeatable: true, deload: 4,
+    desc: 'Enquanto a hérnia não é operada: peito, braços e costas pesados só em máquina, polia ou apoiado (sentado, com encosto); pernas leves e com pouca amplitude; sem abdominais, sem impacto e sem falha. Peito e braços 3× por semana.',
+    peak: [],
+    weekNotes: {1:'Encontre as cargas: máquinas e polias pesadas com 1–2 reps sobrando; pernas leves com 3–4 sobrando. Solte o ar no esforço.', 2:'Progressão dupla: bateu o topo da faixa em todas as séries? Suba um pino na próxima.', 3:'Mantenha a progressão. Descida em 3 segundos em todos os exercícios.', 4:'Semana leve: cerca de 60% das séries, mesma carga. Doeu ou o caroço apareceu? Pare o exercício e fale com o cirurgião.'},
+    plans: [
+      {name:"A · Pernas leves + Ombros + Peito/Braço", short:"A Pernas", ex:[["Cadeira extensora", 4, 12, 15], ["Leg press 45°", 3, 12, 15], ["Flexora sentada", 3, 12, 15], ["Panturrilha sentado", 4, 12, 15], ["Desenvolvimento de ombros na máquina", 3, 8, 10], ["Elevação lateral sentado", 3, 12, 15], ["Borboleta invertida", 3, 12, 15], ["Peck deck", 3, 10, 12], ["Rosca na polia", 3, 10, 12], ["Tríceps corda", 3, 10, 12]]},
+      {name:"C · Costas + Bíceps + Antebraço", short:"C Costas", ex:[["Puxada larga pronada", 4, 6, 10], ["Puxada supinada", 3, 8, 10], ["Remada articulada", 4, 6, 10], ["Remada fechada neutra", 3, 8, 10], ["Rosca Scott na máquina", 4, 6, 10], ["Rosca bíceps inclinado", 3, 8, 10], ["Rosca martelo na corda", 3, 10, 12], ["Rosca de punho com halteres", 3, 15, 20]]},
+      {name:"B · Peito + Tríceps", short:"B Peito", ex:[["Supino reto na máquina", 4, 6, 10], ["Supino inclinado com halteres", 3, 8, 10], ["Peck deck", 3, 10, 12], ["Elevação lateral sentado", 3, 12, 15], ["Paralelas na máquina", 4, 6, 10], ["Tríceps na máquina", 3, 8, 10], ["Tríceps corda", 3, 10, 12]]},
+      {name:"D · Peito + Braços", short:"D Braços", ex:[["Supino inclinado na máquina", 4, 6, 10], ["Crucifixo inclinado na polia", 3, 10, 12], ["Puxada com triângulo", 3, 8, 10], ["Rosca Scott na polia", 3, 8, 10], ["Rosca alternada com halteres", 3, 8, 10], ["Tríceps francês com halter", 3, 8, 10], ["Rosca inversa na polia", 3, 12, 15], ["Rosca de punho invertida", 2, 15, 20], ["Cadeira extensora", 2, 15, 15], ["Flexora sentada", 2, 15, 15]]}
     ]
   }
 };
 if(migrateAbcdV2()) persist();
 // V8.7: ajustes pedidos no ABCD aplicados na ficha ativa (só onde o exercício antigo ainda está)
 // V9.10: ABCD v2.1 (trapézio, panturrilha, ordem A → C → B → D) — troca a ficha inteira uma vez, guardando a anterior no histórico
-function isAbcdLike(){ return state.plans.length === 4 && /^A · Pernas/.test(state.plans[0]?.name || '') && state.plans.some(p => /Costas \+ Bíceps/.test(p.name)); }
+function isAbcdLike(){ return state.activeBlock?.key !== 'precir' && state.plans.length === 4 && /^A · Pernas/.test(state.plans[0]?.name || '') && state.plans.some(p => /Costas \+ Bíceps/.test(p.name)); }
 function abcdV21(){ return state.plans.some(p => p.ex.some(x => x[0] === 'Encolhimento na máquina')); }
 function migrateAbcdV2(force){
   if(abcdV21() || !isAbcdLike()) return false;
@@ -886,7 +900,7 @@ function renderTrain(){
   let h = `<div class="hero92"><img src="${heroFor(day)}" alt=""><div class="hero92-txt"><small>MISSÃO DE HOJE · D${day+1}</small><b>${esc(plan.name)}</b><span>${plan.ex.length} exercícios · ${d.startedAt ? 'em andamento' : '~60 min'}</span></div></div>
   <div class="pagehead"><div><small>DISCIPLINA · FOCO · EVOLUÇÃO</small><h2>Seu treino</h2></div><span class="badge">D${day+1} / D${state.plans.length}</span></div>
   <div class="days" style="grid-template-columns:repeat(${state.plans.length},minmax(0,1fr))">${state.plans.map((p,i) => `<button class="day ${i===day?'sel':''} ${i===state.nextDay?'next':''}" data-day="${i}"><b>D${i+1}</b><span>${esc(p.short||DAY_SHORT[i]||p.name)}</span></button>`).join('')}</div>`;
-  h += opsTodayCard();
+  h += precirBanner() + opsTodayCard();
   if(isAbcdLike() && !abcdV21()) h += `<div class="note" style="border-color:var(--y)"><b>Nova ficha ABCD v2.1 disponível</b><br><span style="font-size:13px">Mais ombro, trapézio, bíceps e panturrilha, com máquinas e polias. A ficha atual fica guardada no histórico.</span><button class="btn-y w100" id="abcdUp" style="margin-top:10px">Atualizar minha ficha agora</button></div>`;
   if(state.activeBlock){
     const b = state.activeBlock, w = blockWeek(), P = PROGRAMS[b.key];
@@ -936,7 +950,7 @@ function exerciseCard(e,i,d){
       ${lastTxt}
       ${(() => { const p0 = last?.sets[0]; const w = !e.sets.some(x => x.done) && p0 ? warmupFor(e, i, d, num(p0.kg)) : null; const pl = p0 ? platesTxt(e.name, p0.kg) : '';
         return (w ? `<div class="tipline">🔥 Aquecer: ${w.map(x => `${fmtKg(x.kg)}×${x.reps}`).join(' → ')}</div>` : '') + (pl ? `<div class="tipline">🏋 ${fmtKg(p0.kg)} kg · ${pl}</div>` : ''); })()}
-      <details class="how" data-photos="${esc(e.name)}"><summary>Fotos e execução</summary>${videoBlock(e.name)}${execHtml(e.name) || `<p>${esc(info[1])}</p>`}${photoBlock(e.name)}</details>
+      ${precirNote(e.name)}<details class="how" data-photos="${esc(e.name)}"><summary>Fotos e execução</summary>${videoBlock(e.name)}${execHtml(e.name) || `<p>${esc(info[1])}</p>`}${photoBlock(e.name)}</details>
       <div class="sethead"><span>SÉRIE</span><span>CARGA (KG)</span><span>REPS</span><span>FEITA</span></div>
       ${e.sets.map((s,j) => { const p = last?.sets[j] || last?.sets[last.sets.length-1];
         return `<div class="set ${s.done?'isdone':''}" data-row="${i}-${j}"><span class="setn">${j+1}</span>
@@ -1248,7 +1262,7 @@ function renderMission(){
   }
   const isBase = M.i === 0 && state.activeBlock?.key === 'abcd';
   h += `<div class="m-body" id="mBody">
-    <div class="m-head"><small>EXERCÍCIO ${M.i+1} / ${n}${isBase?' · ★ BASE':''}${e.extra?' · EXTRA':''}</small><h2>${esc(e.name)}</h2>${bpLine()}
+    <div class="m-head"><small>EXERCÍCIO ${M.i+1} / ${n}${isBase?' · ★ BASE':''}${e.extra?' · EXTRA':''}</small><h2>${esc(e.name)}</h2>${precirNote(e.name)}${bpLine()}
       <span class="badge">${esc(info[0])}</span> <span class="muted" style="font-size:13px">${e.sets.length} × ${e.min}–${e.max} reps</span></div>
     ${anim(e.name,'m-anim')}`;
   if(j < 0){
@@ -3791,7 +3805,8 @@ function renderOpsProgramas(){
     <button class="btn-y w100" data-opsrun="day">▶ Iniciar ${esc(C.name)}</button>${bpLine()}</div>`;
   if(P.test){
     const last = tests.at(-1), nd = last ? Math.max(0, 28 - Math.round((Date.parse(today()) - Date.parse(last.date))/864e5)) : 0;
-    h += `<div class="card"><div class="row"><h3>Teste do programa</h3><span class="badge">${last ? (nd ? `próximo em ${nd} d` : 'está na hora') : 'faça o 1º'}</span></div>
+    if(isPrecir()) h = `<div class="note" style="border-color:var(--y)">🩺 Modo pré-cirurgia ativo: blocos militares e circuitos <b>pausados</b>. Na Patrulha, só caminhada sem mochila ou bicicleta.</div>` + h;
+  h += `<div class="card"><div class="row"><h3>Teste do programa</h3><span class="badge">${last ? (nd ? `próximo em ${nd} d` : 'está na hora') : 'faça o 1º'}</span></div>
       ${tests.length ? `<table class="t" style="margin-top:8px"><tr><th>Data</th>${P.test.map(t => `<th>${esc(t[1].split(' ')[0])}</th>`).join('')}</tr>${[...tests].reverse().slice(0,6).map(t => `<tr><td>${br(t.date)}</td>${P.test.map(([k,,u]) => `<td>${opsFmt(u, t.r?.[k])}</td>`).join('')}</tr>`).join('')}</table>` : '<p class="muted" style="font-size:13px">Faça o teste agora para ter sua base e repita a cada 4 semanas.</p>'}
       <button class="btn-g w100" id="oTest" style="margin-top:10px">Fazer o teste</button></div>`;
   } else h += `<div class="card"><p class="muted" style="font-size:13px;margin:0">No TAF Brasil, o teste é o <b>TAF simulado</b> na aba TAF.</p></div>`;
@@ -3820,6 +3835,54 @@ renderPatrol = function(){
   }
   $('cardio').querySelectorAll('[data-ops]').forEach(b => b.onclick = () => { opsTab = b.dataset.ops; renderPatrol(); window.scrollTo({top:0}); });
 };
+
+/* =====================================================================
+   V9.17 · Modo pré-cirurgia (hérnia inguinal) · Força superior
+   ===================================================================== */
+const PRECIR_LEGS = ['Cadeira extensora','Leg press 45°','Flexora sentada','Panturrilha sentado'];
+const PRECIR_HEAVY = ['Puxada larga pronada','Remada articulada','Rosca Scott na máquina','Supino reto na máquina','Paralelas na máquina','Supino inclinado na máquina','Desenvolvimento de ombros na máquina','Puxada supinada','Remada fechada neutra','Tríceps na máquina','Rosca Scott na polia','Puxada com triângulo'];
+const isPrecir = () => state.activeBlock?.key === 'precir';
+function precirNote(n){
+  if(!isPrecir()) return '';
+  let t;
+  if(n === 'Leg press 45°') t = 'Leve · desça só até o joelho a 90° · pare se a virilha incomodar';
+  else if(PRECIR_LEGS.includes(n)) t = 'Carga leve · 3–4 reps sobrando';
+  else if(n === 'Supino inclinado com halteres') t = 'Peso médio (para subir os halteres sem tranco) · 1–2 reps sobrando';
+  else if(n === 'Tríceps francês com halter') t = 'Sentado com encosto · 1–2 reps sobrando';
+  else if(PRECIR_HEAVY.includes(n)) t = 'Pesado na máquina · 1–2 reps sobrando, sem falha';
+  else t = 'Isolado apoiado · 1–2 reps sobrando, sem falha';
+  return `<div class="pcnote">🩺 ${t} · descida em 3 s · solte o ar no esforço</div>`;
+}
+function precirBanner(){
+  if(!isPrecir()) return '';
+  return `<div class="card pcban"><div class="row"><h3>🩺 Modo pré-cirurgia</h3><span class="badge">hérnia</span></div>
+    <p style="font-size:13.5px;line-height:1.5;margin:6px 0 8px">Parte de cima pesada só em <b>máquina, polia ou apoiado</b>, com 1–2 reps sobrando. Pernas leves. <b>Sem abdominais, sem impacto, sem falha e sem prender o ar.</b> Doeu ou o caroço apareceu: pare o exercício.</p>
+    <p class="muted" style="font-size:12px;margin:0 0 10px">Fora até o médico liberar: terra, stiff, agachamento, afundo, adutora, abdominais, saltos, burpee, tiros, circuitos militares e ruck com mochila.</p>
+    <button class="btn-g btn-sm w100" id="pcBack">Médico liberou · voltar ao ABCD v2.1</button></div>`;
+}
+// aplica uma vez (aprovado pelo Diego em 23/12/2026); o ABCD atual fica no histórico de fichas
+if(!state.settings.precirV){
+  state.settings.precirV = 1; state.settings.kcalAdj = -200;
+  state.settingsAt = Math.max(stamp(state.settingsAt) || 0, Date.parse('2026-12-23T18:00:00Z'));
+  if(!isPrecir()){
+    const P = PROGRAMS.precir, nowIso = new Date().toISOString(), prevBlk = state.activeBlock;
+    state.planHistory.push({id:uuid(), date:nowIso, reason:`${prevBlk ? prevBlk.name : 'Ficha'} guardada: entrou o Modo pré-cirurgia`, plans:clone(state.plans), version:state.planVersion||6});
+    state.activeBlock = {key:'precir', name:P.name, weeks:P.weeks, startDate:today(), prevPlans:clone(prevBlk ? prevBlk.prevPlans : state.plans), prevStartedAt:prevBlk ? prevBlk.prevStartedAt : (state.planStartedAt||null)};
+    state.blockAt = nowIso; state.plans = clone(P.plans); state.plansAt = nowIso; state.planStartedAt = today();
+    for(const [k, d] of Object.entries(state.drafts || {})) if(!d?.ex?.some(e => e.sets?.some(x => x.done))){ delete state.drafts[k]; state.deleted.drafts[k] = Date.now(); }
+    state.nextDay = 0; state.nextDayAt = nowIso; try{ day = 0; }catch(e){}
+  }
+  save();
+}
+document.addEventListener('click', e => {
+  if(!e.target.closest('#pcBack')) return;
+  if(!confirm('O médico liberou? Isto volta para o ABCD v2.1 completo (pernas pesadas, abdominais e blocos militares).')) return;
+  activateProgram('abcd');
+});
+// pausa os blocos militares e a Operação enquanto estiver no modo pré-cirurgia
+{ const _tc = tacticalCard; tacticalCard = d => isPrecir() ? '' : _tc(d); }
+{ const _oc = opsTodayCard; opsTodayCard = () => isPrecir() ? '' : _oc(); }
+{ const _rc = runCircuit; runCircuit = (C, l) => isPrecir() ? toast('Pausado no Modo pré-cirurgia: circuitos e saltos forçam a hérnia.', 4000) : _rc(C, l); }
 
 /* ---------- navegação ---------- */
 function render(){
