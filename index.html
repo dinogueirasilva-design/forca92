@@ -599,7 +599,7 @@ body.in-patrol .timer{display:none!important}
    FORÇA 92 — V8
    Compatível com os dados da V5–V7 (mesma chave local e mesma tabela).
    ===================================================================== */
-const APP_VERSION = '9.17';
+const APP_VERSION = '9.18';
 const KEY = 'forca92.v5';           // mesma chave das versões anteriores: dados preservados
 const CLOUD_KEY = 'forca92.cloud';
 const PENDING_KEY = 'forca92.photoPending';
@@ -767,15 +767,16 @@ const PROGRAMS = {
     ]
   },
   precir: {
-    name: 'Pré-cirurgia · Força superior', weeks: 4, repeatable: true, deload: 4,
-    desc: 'Enquanto a hérnia não é operada: peito, braços e costas pesados só em máquina, polia ou apoiado (sentado, com encosto); pernas leves e com pouca amplitude; sem abdominais, sem impacto e sem falha. Peito e braços 3× por semana.',
+    name: 'Missão 92 · Pré-cirurgia', weeks: 4, repeatable: true, deload: 4,
+    desc: 'Rumo aos 92 kg antes da cirurgia da hérnia: parte de cima forte em dias de força (6–8 reps) e de volume (8–15 reps), só em máquina, polia ou sentado com apoio, com 1–2 reps sobrando. Pernas leves e com pouca amplitude. Sem abdominais, sem impacto, sem falha e sem prender o ar. D5 opcional.',
     peak: [],
-    weekNotes: {1:'Encontre as cargas: máquinas e polias pesadas com 1–2 reps sobrando; pernas leves com 3–4 sobrando. Solte o ar no esforço.', 2:'Progressão dupla: bateu o topo da faixa em todas as séries? Suba um pino na próxima.', 3:'Mantenha a progressão. Descida em 3 segundos em todos os exercícios.', 4:'Semana leve: cerca de 60% das séries, mesma carga. Doeu ou o caroço apareceu? Pare o exercício e fale com o cirurgião.'},
+    weekNotes: {1:'Encontre as cargas: D1 pesado (6–8) e D3 volume (8–15), sempre com 1–2 reps sobrando; pernas leves com 3–4 sobrando. Solte o ar no esforço.', 2:'Progressão: no D1, bateu 8 reps em todas as séries? Suba um pino. No D3 e nos braços, suba as repetições primeiro.', 3:'Mantenha a progressão. Descida em 3 segundos em todos os exercícios.', 4:'Semana leve: cerca de 60% das séries, mesma carga. Doeu ou o caroço apareceu? Pare o exercício e fale com o cirurgião.'},
     plans: [
-      {name:"A · Pernas leves + Ombros + Peito/Braço", short:"A Pernas", ex:[["Cadeira extensora", 4, 12, 15], ["Leg press 45°", 3, 12, 15], ["Flexora sentada", 3, 12, 15], ["Panturrilha sentado", 4, 12, 15], ["Desenvolvimento de ombros na máquina", 3, 8, 10], ["Elevação lateral sentado", 3, 12, 15], ["Borboleta invertida", 3, 12, 15], ["Peck deck", 3, 10, 12], ["Rosca na polia", 3, 10, 12], ["Tríceps corda", 3, 10, 12]]},
-      {name:"C · Costas + Bíceps + Antebraço", short:"C Costas", ex:[["Puxada larga pronada", 4, 6, 10], ["Puxada supinada", 3, 8, 10], ["Remada articulada", 4, 6, 10], ["Remada fechada neutra", 3, 8, 10], ["Rosca Scott na máquina", 4, 6, 10], ["Rosca bíceps inclinado", 3, 8, 10], ["Rosca martelo na corda", 3, 10, 12], ["Rosca de punho com halteres", 3, 15, 20]]},
-      {name:"B · Peito + Tríceps", short:"B Peito", ex:[["Supino reto na máquina", 4, 6, 10], ["Supino inclinado com halteres", 3, 8, 10], ["Peck deck", 3, 10, 12], ["Elevação lateral sentado", 3, 12, 15], ["Paralelas na máquina", 4, 6, 10], ["Tríceps na máquina", 3, 8, 10], ["Tríceps corda", 3, 10, 12]]},
-      {name:"D · Peito + Braços", short:"D Braços", ex:[["Supino inclinado na máquina", 4, 6, 10], ["Crucifixo inclinado na polia", 3, 10, 12], ["Puxada com triângulo", 3, 8, 10], ["Rosca Scott na polia", 3, 8, 10], ["Rosca alternada com halteres", 3, 8, 10], ["Tríceps francês com halter", 3, 8, 10], ["Rosca inversa na polia", 3, 12, 15], ["Rosca de punho invertida", 2, 15, 20], ["Cadeira extensora", 2, 15, 15], ["Flexora sentada", 2, 15, 15]]}
+      {name:'D1 · Superior Força', short:'D1 Força', ex:[['Supino reto na máquina',4,6,8],['Remada articulada',4,6,8],['Puxada larga pronada',3,6,8],['Desenvolvimento de ombros na máquina',3,6,8],['Paralelas na máquina',3,6,8],['Rosca Scott na máquina',3,6,8]]},
+      {name:'D2 · Inferior seguro', short:'D2 Pernas', ex:[['Cadeira extensora',4,12,15],['Flexora sentada',4,12,15],['Leg press 45°',3,12,15],['Panturrilha sentado',4,12,15],['Bicicleta ergométrica leve',1,15,15]]},
+      {name:'D3 · Superior Volume', short:'D3 Volume', ex:[['Supino inclinado na máquina',4,8,12],['Puxada supinada',4,8,12],['Elevação lateral sentado',4,12,15],['Peck deck',3,12,15],['Remada fechada neutra',3,10,12],['Encolhimento na máquina',4,10,15],['Rosca bíceps inclinado',3,10,12],['Tríceps na máquina',3,10,12]]},
+      {name:'D4 · Inferior seguro + Braços', short:'D4 Braços', ex:[['Cadeira extensora unilateral',3,12,15],['Flexora sentada',3,12,15],['Panturrilha sentado',3,15,15],['Rosca Scott na polia',3,10,12],['Tríceps corda',3,12,15],['Rosca martelo na corda',3,10,12],['Rosca inversa na polia',3,12,15],['Rosca de punho com halteres',2,15,20]]},
+      {name:'D5 · Opcional · Ombro e braço', short:'D5 Opcional', ex:[['Desenvolvimento de ombros na máquina',3,10,10],['Elevação lateral sentado',4,15,15],['Borboleta invertida',3,15,15],['Peck deck',3,12,12],['Rosca na polia',3,12,12],['Tríceps polia alta com barra',3,12,12]]}
     ]
   }
 };
@@ -3611,6 +3612,7 @@ Object.assign(EX, {
   'Step-up com halteres': ['Quadríceps', 'Halteres nas mãos, suba no banco com uma perna empurrando pelo calcanhar e desça controlando.', [], 'agach', 'Quadríceps', 'c'],
   'Remo ergômetro': ['Costas', 'Empurre com as pernas, depois incline o tronco e puxe com os braços; volte na ordem inversa.', [], 'remada', 'Costas', 'c'],
   'Elevação de joelhos na barra': ['Abdômen', 'Pendurado na barra, suba os joelhos até a altura do quadril sem balançar.', [], 'abd', 'Abdômen', 'i'],
+  'Bicicleta ergométrica leve': ['Quadríceps', 'Bicicleta com carga leve, ritmo de conversa; o número de repetições é em minutos (15 = 15 min).', [], 'extensora', 'Quadríceps', 'i'],
   'Caminhada inclinada na esteira': ['Glúteos', 'Esteira com 10–15% de inclinação, passos fortes sem segurar no corrimão (substitui o trenó).', [], 'gluteo', 'Glúteos', 'c'],
   'Corrida na esteira': ['Quadríceps', 'Esteira com 1% de inclinação, ritmo indicado.', [], 'agach', 'Quadríceps', 'c']
 });
@@ -3627,6 +3629,7 @@ Object.assign(EXEC, {
   'Step-up com halteres': {p:'Halteres nas mãos, de frente para um banco firme na altura do joelho.', m:['Apoie um pé inteiro no banco e suba empurrando pelo calcanhar.','Desça controlando com a mesma perna.','Faça todas as reps de uma perna e troque.'], e:['Dar impulso com a perna de baixo','Joelho caindo para dentro'], r:'Solte o ar ao subir.'},
   'Remo ergômetro': {p:'Pés presos, braços estendidos, joelhos dobrados e tronco levemente à frente.', m:['Empurre com as pernas primeiro.','Depois incline o tronco um pouco para trás e puxe o pegador até a parte de baixo do peito.','Volte na ordem contrária: braços, tronco, pernas.'], e:['Puxar com os braços antes das pernas','Arredondar as costas'], r:'Solte o ar na puxada.'},
   'Elevação de joelhos na barra': {p:'Pendurado na barra, braços estendidos, corpo parado.', m:['Suba os joelhos até a altura do quadril ou mais, contraindo o abdômen.','Desça devagar sem balançar.'], e:['Balançar o corpo para subir'], r:'Solte o ar ao subir os joelhos.'},
+  'Bicicleta ergométrica leve': {p:'Banco na altura do quadril (joelho quase estendido embaixo), carga leve.', m:['Pedale em ritmo de conversa por 15 minutos.','Tronco ereto, sem pegar impulso com o corpo.'], e:['Carga pesada ou tiros','Banco baixo (aperta a virilha)'], r:'Respire normal; dá para conversar o tempo todo.'},
   'Caminhada inclinada na esteira': {p:'Esteira com 10–15% de inclinação, velocidade de caminhada forte.', m:['Passos fortes empurrando com o pé inteiro.','Sem segurar no corrimão.'], e:['Segurar o corrimão e inclinar o corpo para trás'], r:'Respire normal.'},
   'Corrida na esteira': {p:'Esteira com 1% de inclinação.', m:['Corra no ritmo indicado, passos curtos e postura ereta.'], e:['Segurar no corrimão'], r:'Respiração ritmada.'}
 });
@@ -3839,13 +3842,14 @@ renderPatrol = function(){
 /* =====================================================================
    V9.17 · Modo pré-cirurgia (hérnia inguinal) · Força superior
    ===================================================================== */
-const PRECIR_LEGS = ['Cadeira extensora','Leg press 45°','Flexora sentada','Panturrilha sentado'];
+const PRECIR_LEGS = ['Cadeira extensora','Cadeira extensora unilateral','Leg press 45°','Flexora sentada','Panturrilha sentado'];
 const PRECIR_HEAVY = ['Puxada larga pronada','Remada articulada','Rosca Scott na máquina','Supino reto na máquina','Paralelas na máquina','Supino inclinado na máquina','Desenvolvimento de ombros na máquina','Puxada supinada','Remada fechada neutra','Tríceps na máquina','Rosca Scott na polia','Puxada com triângulo'];
 const isPrecir = () => state.activeBlock?.key === 'precir';
 function precirNote(n){
   if(!isPrecir()) return '';
   let t;
-  if(n === 'Leg press 45°') t = 'Leve · desça só até o joelho a 90° · pare se a virilha incomodar';
+  if(n === 'Bicicleta ergométrica leve') t = '15 min leve, ritmo de conversa · a rep conta minutos';
+  else if(n === 'Leg press 45°') t = 'Leve · desça só até o joelho a 90° · pare se a virilha incomodar';
   else if(PRECIR_LEGS.includes(n)) t = 'Carga leve · 3–4 reps sobrando';
   else if(n === 'Supino inclinado com halteres') t = 'Peso médio (para subir os halteres sem tranco) · 1–2 reps sobrando';
   else if(n === 'Tríceps francês com halter') t = 'Sentado com encosto · 1–2 reps sobrando';
@@ -3855,14 +3859,15 @@ function precirNote(n){
 }
 function precirBanner(){
   if(!isPrecir()) return '';
-  return `<div class="card pcban"><div class="row"><h3>🩺 Modo pré-cirurgia</h3><span class="badge">hérnia</span></div>
+  return `<div class="card pcban"><div class="row"><h3>🩺 Missão 92 · Pré-cirurgia</h3><span class="badge">hérnia</span></div>
     <p style="font-size:13.5px;line-height:1.5;margin:6px 0 8px">Parte de cima pesada só em <b>máquina, polia ou apoiado</b>, com 1–2 reps sobrando. Pernas leves. <b>Sem abdominais, sem impacto, sem falha e sem prender o ar.</b> Doeu ou o caroço apareceu: pare o exercício.</p>
+    <p class="muted" style="font-size:12px;margin:0 0 6px">D1 força · D2 pernas seguras · D3 volume · D4 pernas seguras + braços · <b>D5 opcional</b> (ombro e braço + caminhada de 30 min sem mochila). Pulou o D5? Toque no D1.</p>
     <p class="muted" style="font-size:12px;margin:0 0 10px">Fora até o médico liberar: terra, stiff, agachamento, afundo, adutora, abdominais, saltos, burpee, tiros, circuitos militares e ruck com mochila.</p>
     <button class="btn-g btn-sm w100" id="pcBack">Médico liberou · voltar ao ABCD v2.1</button></div>`;
 }
 // aplica uma vez (aprovado pelo Diego em 23/12/2026); o ABCD atual fica no histórico de fichas
 if(!state.settings.precirV){
-  state.settings.precirV = 1; state.settings.kcalAdj = -200;
+  state.settings.precirV = 2; state.settings.kcalAdj = -200;
   state.settingsAt = Math.max(stamp(state.settingsAt) || 0, Date.parse('2026-12-23T18:00:00Z'));
   if(!isPrecir()){
     const P = PROGRAMS.precir, nowIso = new Date().toISOString(), prevBlk = state.activeBlock;
@@ -3872,6 +3877,18 @@ if(!state.settings.precirV){
     for(const [k, d] of Object.entries(state.drafts || {})) if(!d?.ex?.some(e => e.sets?.some(x => x.done))){ delete state.drafts[k]; state.deleted.drafts[k] = Date.now(); }
     state.nextDay = 0; state.nextDayAt = nowIso; try{ day = 0; }catch(e){}
   }
+  save();
+}
+// V9.18: Missão 92 · Pré-cirurgia (aprovada pelo Diego em 23/12/2026) — troca a ficha uma vez, guardando a anterior no histórico
+if(state.settings.precirV && state.settings.precirV < 2){
+  state.settings.precirV = 2;
+  state.settingsAt = Math.max(stamp(state.settingsAt) || 0, Date.parse('2026-12-23T19:30:00Z'));
+  const P = PROGRAMS.precir, nowIso = new Date().toISOString(), prevBlk = state.activeBlock, was = isPrecir();
+  state.planHistory.push({id:uuid(), date:nowIso, reason:`${prevBlk ? prevBlk.name : 'Ficha'} guardada: entrou a Missão 92 · Pré-cirurgia`, plans:clone(state.plans), version:state.planVersion||6});
+  state.activeBlock = was ? Object.assign({}, prevBlk, {name:P.name, weeks:P.weeks, startDate:today()}) : {key:'precir', name:P.name, weeks:P.weeks, startDate:today(), prevPlans:clone(prevBlk ? prevBlk.prevPlans : state.plans), prevStartedAt:prevBlk ? prevBlk.prevStartedAt : (state.planStartedAt||null)};
+  state.blockAt = nowIso; state.plans = clone(P.plans); state.plansAt = nowIso; state.planStartedAt = today();
+  for(const [k, d] of Object.entries(state.drafts || {})) if(!d?.ex?.some(e => e.sets?.some(x => x.done))){ delete state.drafts[k]; state.deleted.drafts[k] = Date.now(); }
+  state.nextDay = 0; state.nextDayAt = nowIso; try{ day = 0; }catch(e){}
   save();
 }
 document.addEventListener('click', e => {
